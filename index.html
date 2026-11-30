@@ -87,9 +87,9 @@ const BANDS = ['0001','0002','0003'];
 // 팔찌 QR·NFC에는 짐작할 수 없는 무작위 값만 넣는다(겉 번호 0001 등은 스태프 직접 입력용)
 const BAND_TOKEN = {'0001':'NZ4AGz72JV','0002':'xpNJDE8Vcz','0003':'XVpOuDX6Rv'};
 const TOKEN_BAND = Object.fromEntries(Object.entries(BAND_TOKEN).map(([b,k])=>[k,b]));
-const SEED = { // 0001은 발표 때 직접 등록, 0002는 미리 등록된 예시, 0003은 다음 날 받은 새 팔찌(불러오기 코드 시연)
+const SEED = { // 0001은 발표 때 직접 등록, 0002는 좌석 등록 예시, 0003은 미등록 팔찌
   '0001':{registered:false},
-  '0002':{registered:true,name:'김민준',phone:'010-0000-0000',zoneId:'SEAT-2F',seatDetail:'B구역 5열 12번',conditions:['당뇨'],medsText:'저혈당용 사탕',medsWhere:'가방 앞주머니',consent:true,keepConsent:true,recallCode:'482915'} // 지난 회차에 보관 동의한 예시
+  '0002':{registered:true,zoneId:'SEAT-2F',seatDetail:'B구역 5열 12번'} // 좌석만 등록한 예시 (v1.7: 이름·연락처·건강정보는 받지 않음)
 };
 const GUIDE = {
   '당뇨':['대처 안내: 저혈당 의심','의식이 또렷하고 삼킬 수 있으면 본인 당 15~20g을 스스로 먹도록 돕기, 15분 뒤 다시 확인','* 의식이 흐리거나 경련하면 즉시 119'],
@@ -99,27 +99,23 @@ const GUIDE = {
   '알레르기':['대처 안내: 알레르기','즉시 119, 본인 자가주사기를 꺼내 건네고 본인이 쓰도록 돕기','* 본인이 못 쓰면 응급처치실 의료인 호출','* 약을 썼어도 119 신고 유지']
 };
 // 스태프 카드 뒷면 '증상별 대처' (시연화면/스태프카드.html과 같은 문구)
-const CARD = [
-  ['심정지','119 요청 → 가슴압박 → 출동한 AED 오면 바로 사용. 의사 찾기·공연 중단은 다른 스태프'],
-  ['탈수·열탈진','서늘한 곳에서 식히기, 또렷하고 잘 삼키면 물 조금씩 → 혼란·회복 안 되면 119'],
-  ['열사병','즉시 119, 피부를 물로 적시고 바람으로 빨리 식히기'],
-  ['쇼크','119, 출혈 압박, 눕혀 다리 올리고 보온 (머리·목 부상이면 다리 X)'],
-  ['실신','눕혀 반응·호흡 확인, 의식 없으면 옆으로 → 안 깸·흉통·숨참·마비·머리 다침이면 119'],
-  ['경련','시작 시각 기록, 위험물 치우기, 머리 보호 → 5분↑·반복은 119'],
-  ['저혈당','또렷+삼킬 수 있으면 본인 당 15~20g 스스로 먹게 → 15분 뒤 확인 → 흐림·경련이면 119'],
-  ['천식','앉히고 본인 흡입기를 본인이 쓰게 → 말 못 함·안 나아지면 119'],
-  ['알레르기 쇼크','즉시 119, 본인 자가주사기를 꺼내 건네고 시각 기록 → 못 쓰면 의료인 호출, 썼어도 119 유지'],
-  ['출혈','장갑, 계속 직접 압박 → 심하면 즉시 119'],
-  ['골절·척추','그 자세 그대로 받치고 119'],
-  ['압사 위험','책임자 보고, 공연 중단·유입 통제, 빠져나온 사람 호흡 확인']
+const CARD = [ // 보이는 모습별 간단 도움 (2025 한국 심폐소생술 가이드라인 10장 바탕)
+  ['반응 없음','119 확인 → 가슴압박 → AED 오면 음성대로. 의사 찾기·공연 중단은 다른 스태프'],
+  ['떨며 경련','위험물 치우기, 머리 받치기, 옆으로 눕히기, 시각 기록 → 5분↑·반복·안 깸은 119'],
+  ['쓰러질 것 같음','바로 앉히거나 눕히기 → 안 깸·가슴 통증·숨참이면 119'],
+  ['가슴 통증','쉬게 하고 즉시 119, AED 준비'],
+  ['얼굴 처짐·말 어눌','즉시 119, 시작 시각 기록, 음식·물 X'],
+  ['쌕쌕·숨참','본인 흡입기를 본인이 쓰게 → 안 나아지면 119'],
+  ['목·혀 부음','즉시 119, 본인 자가주사기 꺼내 건네기 → 못 쓰면 의료인 호출'],
+  ['창백·식은땀','즉시 119, 바로 눕히고 움직임 줄이기, 물·음식 X'],
+  ['피가 남','장갑, 계속 직접 압박 → 심하면 즉시 119'],
+  ['더위에 지침','서늘한 곳에서 식히기 → 혼란·경련이면 즉시 119'],
+  ['인파에 밀림','책임자 보고, 공연 중단·유입 통제, 빠져나온 사람 호흡 확인']
 ];
 const HOSP = '즉시 병원: 의식 저하 · 호흡 곤란 · 경련 · 반복 구토 · 머리 부상 후 의식 흐림';
-const COND_ROW = {'심장 질환':'심정지','당뇨':'저혈당','천식':'천식','뇌전증':'경련','알레르기':'알레르기 쇼크'};
-function cardRows(r,b){ // 이 신고에 맞는 줄을 위로
+function cardRows(r){ // 이 신고에 맞는 줄을 위로
   const hit=new Set();
-  if(r.consciousness==='없음') hit.add('심정지');
-  if(r.trauma==='있음'){ hit.add('출혈'); hit.add('골절·척추'); }
-  if(b&&b.registered) b.conditions.forEach(c=>COND_ROW[c]&&hit.add(COND_ROW[c]));
+  if(noResp(r)) hit.add('반응 없음');
   return [...CARD.filter(x=>hit.has(x[0])).map(x=>[...x,true]), ...CARD.filter(x=>!hit.has(x[0])).map(x=>[...x,false])];
 }
 // ===== 공연장 좌석도 (신고 위치에 불 켜기) =====
@@ -179,7 +175,7 @@ function latestCode(except){ const all=Object.assign(Object.fromEntries(BANDS.ma
   return c?{band:c[0],code:c[1].recallCode}:null; }
 // ===== 관객 화면 언어 (한·영·일·중). 스태프·모니터 화면과 저장 데이터는 한국어 그대로 =====
 let rcFail=0, rcLock=0; // 불러오기 코드 입력 횟수 제한
-const TR = {"신고 상태 보기 (취소·진행 상황)": ["View report status (cancel · progress)", "通報の状況を見る（取消・進行状況）", "查看报告状态（取消・进度）"], "• 응급 시 119 구급대·의료진에게 전달": ["• In an emergency, shared with 119 paramedics and medical staff", "• 緊急時は119救急隊・医療スタッフに伝えます", "• 紧急时提供给119急救人员和医护人员"], "반응이 없고 숨을 안 쉬거나 헐떡이면 바로 가슴압박을 하세요": ["If they do not respond and are not breathing or only gasping, start chest compressions now", "反応がなく、息をしていないか、あえぐような呼吸なら、すぐ胸骨圧迫をしてください", "如果没有反应且没有呼吸或只是喘息，请立即进行胸外按压"], "등록이 끝났어요.<br>응급 상황이 생기면 팔찌 QR을 다시 찍으세요.": ["You're registered.<br>In an emergency, scan the wristband QR again.", "登録が完了しました。<br>緊急時はリストバンドのQRをもう一度読み取ってください。", "登记完成。<br>如遇紧急情况，请再次扫描手环二维码。"], "정보 수정": ["Edit my info", "情報を修正", "修改信息"], "여러 번 틀려서 1분 동안 입력할 수 없어요": ["Too many wrong tries. Please wait 1 minute.", "何度も間違えたため、1分間入力できません", "错误次数过多，请1分钟后再试"], "공유해서 저장해 둔 6자리 코드를 넣으세요": ["Enter the 6-digit code you saved", "共有して保存した6桁のコードを入力してください", "请输入您保存的6位代码"], "시연용 화면이에요. 실제 이름·연락처·지병은 넣지 마세요 (예시로 입력)": ["Demo only. Please don't enter your real name, phone or health info (use examples)", "デモ画面です。本名・連絡先・持病は入力しないでください（例で入力）", "此为演示页面，请勿填写真实姓名、电话或病情（请用示例）"], "코드 공유하기": ["Share code", "コードを共有", "分享代码"], "(비상) 연락처": ["Emergency contact", "緊急連絡先", "紧急联系电话"], "응급 시 연락받을 번호예요 (본인 또는 보호자)": ["Number to reach in an emergency (you or a family member)", "緊急時に連絡を受ける番号です（本人または家族）", "紧急时联系的号码（本人或家人）"], "공유해서 저장": ["Share to save", "共有して保存", "分享保存"], "코드 복사": ["Copy code", "コードをコピー", "复制代码"], "코드를 복사했어요. 메모나 메시지에 붙여 넣어 두세요": ["Code copied. Paste it into your notes or messages", "コードをコピーしました。メモなどに貼り付けて保存してください", "已复制代码，请粘贴到备忘录或信息中保存"], "복사하지 못했어요. 화면을 캡처해 두세요": ["Couldn't copy. Please take a screenshot", "コピーできませんでした。スクリーンショットを撮ってください", "无法复制，请截屏保存"], "응급 팔찌 등록": ["Emergency wristband", "緊急リストバンド登録", "紧急手环登记"], "팔찌 QR 인식 완료": ["Wristband QR scanned", "リストバンドQRを読み取りました", "已识别手环二维码"], "내 팔찌 등록하기": ["Register my wristband", "リストバンドを登録", "登记我的手环"], "정보를 넣어 두면 응급 시 더 빨리 도울 수 있어요": ["With your info, staff can help you faster in an emergency", "情報を登録すると、緊急時により早く助けられます", "登记信息后，紧急时能更快帮助您"], "입력한 정보는 응급 시 스태프·의료팀만 볼 수 있어요.": ["Only staff and the medical team can see your info, and only in an emergency.", "入力した情報は緊急時にスタッフと医療チームだけが見られます。", "您填写的信息仅在紧急时由工作人员和医疗团队查看。"], "등록 시작": ["Start", "登録をはじめる", "开始登记"], "다른 회차에서 받은 불러오기 코드": ["Code from another show", "別の公演で受け取ったコード", "其他场次获得的调取码"], "6자리 코드 (다 넣으면 바로 불러와요)": ["6-digit code (loads automatically)", "6桁のコード（入力すると自動で読み込み）", "6位代码（输入完自动调取）"], "불러오기": ["Load", "読み込む", "调取"], "시연: 팔찌 #{0}에서 저장해 둔 코드가 들어가 있어요. 「불러오기」를 누르세요": ["Demo: the code saved from band #{0} is filled in. Tap “Load”.", "デモ：リストバンド#{0}で保存したコードが入っています。「読み込む」を押してください", "演示：已填入手环#{0}保存的代码，请点“调取”"], "시연용 예시 코드: 482915": ["Demo sample code: 482915", "デモ用サンプルコード：482915", "演示示例代码：482915"], "다른 회차도 관람하나요?": ["Coming to another show?", "別の公演も観覧しますか？", "还会观看其他场次吗？"], "지난 회차에 받은 6자리 코드가 있으면 다시 입력하지 않아도 돼요": ["If you have a 6-digit code from a previous show, no need to enter your info again", "前回の公演で受け取った6桁のコードがあれば、再入力は不要です", "如有上一场获得的6位代码，无需重新填写"], "코드 입력": ["Enter code", "コード入力", "输入代码"], "응급 신고하기 — 입력하지 않아도 신고는 똑같이 돼요": ["Report an emergency — works even without registering", "緊急通報 — 登録しなくても通報できます", "紧急报告 — 不登记也能报告"], "등록됐어요!": ["Registered!", "登録しました！", "登记完成！"], "응급 시 스태프·의료팀만 볼 수 있어요": ["Only staff and the medical team can see it in an emergency", "緊急時にスタッフと医療チームだけが見られます", "仅在紧急时由工作人员和医疗团队查看"], "연결된 팔찌 ID": ["Linked wristband ID", "連携したリストバンドID", "已关联手环ID"], "QR 등록됨": ["QR linked", "QR登録済み", "二维码已登记"], "좌석": ["Seat", "座席", "座位"], "미입력": ["Not entered", "未入力", "未填写"], "불러오기 코드": ["Recall code", "呼び出しコード", "调取码"], "다음 회차에 새 팔찌를 찍고 이 코드를 넣으면 다시 입력하지 않아도 돼요.": ["At your next show, scan the new wristband and enter this code — no need to re-enter your info.", "次の公演で新しいリストバンドを読み取り、このコードを入力すれば再入力は不要です。", "下一场扫描新手环并输入此代码，无需重新填写。"], "문자": ["SMS", "SMS", "短信"], "시연: 실제 발송 안 함": ["Demo: not actually sent", "デモ：実際には送信しません", "演示：不会实际发送"], "[STARLIGHT LIVE] 다음 회차 불러오기 코드 {0}. 새 팔찌를 찍고 「코드 입력」에 넣으세요. 공연 기간 종료 후 24시간 안 파기.": ["[STARLIGHT LIVE] Your recall code for the next show: {0}. Scan your new wristband and tap “Enter code”. Deleted within 24 hours after the run ends.", "[STARLIGHT LIVE] 次回公演の呼び出しコード {0}。新しいリストバンドを読み取り「コード入力」に入れてください。公演期間終了後24時間以内に削除。", "[STARLIGHT LIVE] 下一场调取码 {0}。请扫描新手环并在“输入代码”中填写。演出期结束后24小时内删除。"], "문자 보냄 {0} (시연)": ["SMS sent {0} (demo)", "SMS送信 {0}（デモ）", "短信已发送 {0}（演示）"], "이 번호로 코드 문자 보내기": ["Text the code to this number", "この番号にコードをSMSで送る", "把代码发短信到此号码"], "연락처를 넣지 않아 문자로 보내지 못했어요. 코드를 적어 두세요.": ["No phone number, so we couldn't text it. Please write the code down.", "連絡先がないためSMSで送れませんでした。コードを控えてください。", "未填写联系方式，无法发送短信。请记下代码。"], "정보 보관에 동의하면 6자리 불러오기 코드를 드려요": ["Agree to keep your info and we'll give you a 6-digit code", "情報の保管に同意すると6桁のコードをお渡しします", "同意保存信息后将提供6位调取码"], "보관에 동의하고 코드 받기": ["Agree and get a code", "保管に同意してコードを受け取る", "同意保存并获取代码"], "응급 상황이 생기면 팔찌 QR을 다시 찍으세요": ["In an emergency, scan the wristband QR again", "緊急時はリストバンドのQRをもう一度読み取ってください", "紧急时请再次扫描手环二维码"], "응급 정보 입력": ["Emergency info", "緊急情報の入力", "填写紧急信息"], "모두 선택 사항이에요. 넣어 둔 만큼 더 빨리 도울 수 있어요.": ["Everything is optional. The more you add, the faster we can help.", "すべて任意です。入力するほど早く助けられます。", "全部为选填。填写越多，帮助越快。"], "만 14세 미만이에요": ["I'm under 14", "14歳未満です", "我未满14周岁"], "보호자(법정대리인)가 함께 보고 동의했어요": ["My parent/guardian has read this and agrees", "保護者（法定代理人）が確認して同意しました", "监护人（法定代理人）已阅读并同意"], "만 14세 미만은 보호자 동의가 있어야 등록돼요. 등록하지 않아도 신고는 할 수 있어요.": ["Under 14s need a guardian's consent to register. You can still report without registering.", "14歳未満は保護者の同意が必要です。登録しなくても通報はできます。", "未满14周岁需监护人同意才能登记。不登记也可以报告。"], "이름": ["Name", "名前", "姓名"], "선택": ["Optional", "任意", "选填"], "이름을 입력해 주세요": ["Your name", "名前を入力", "请输入姓名"], "연락처": ["Phone", "電話番号", "联系电话"], "국가 번호": ["Country code", "国番号", "国家代码"], "휴대폰 번호": ["Mobile number", "携帯番号", "手机号码"], "좌석 (스탠딩은 구역 선택)": ["Seat (standing: choose zone)", "座席（スタンディングはブロックを選択）", "座位（站区请选区域）"], "예: B구역 5열 12번": ["e.g. Zone B, Row 5, Seat 12", "例：Bブロック 5列 12番", "例：B区 5排 12号"], "좌석 번호": ["Seat number", "座席番号", "座位号"], "지병 (선택)": ["Medical conditions (optional)", "持病（任意）", "慢性病（选填）"], "다중 선택 가능": ["Choose any", "複数選択可", "可多选"], "지금 가지고 있는 약 (선택)": ["Medicine you have with you (optional)", "今持っている薬（任意）", "随身携带的药（选填）"], "본인 약 사용을 도와요": ["We help you use your own", "ご本人の薬の使用を手伝います", "协助您使用自己的药"], "지금 가지고 있는 약": ["Medicine you have with you", "今持っている薬", "随身携带的药"], "예: 저혈당용 사탕, 에피네프린 자가주사기, 흡입기": ["e.g. candy for low blood sugar, EpiPen, inhaler", "例：低血糖用のあめ、エピペン、吸入器", "例：低血糖用糖果、肾上腺素笔、吸入器"], "둔 곳": ["Where", "置き場所", "存放位置"], "예: 가방 앞주머니": ["e.g. front pocket of bag", "例：かばんの前ポケット", "例：包的前袋"], "응급 시 스태프가 본인 약을 쓰도록 도와요. 약을 대신 주지는 않아요.": ["In an emergency, staff help you use your own medicine. They won't give you medicine themselves.", "緊急時はスタッフがご本人の薬の使用を手伝います。代わりに薬を与えることはしません。", "紧急时工作人员协助您使用自己的药，不会代为给药。"], "[필수 아님] 민감정보(지병·가지고 있는 약) 수집·이용 동의": ["[Optional] Consent to collect and use sensitive info (conditions, medicine)", "［任意］機微情報（持病・持っている薬）の収集・利用への同意", "［选填］同意收集和使用敏感信息（慢性病、所带药物）"], "• 목적: 응급 대응": ["• Purpose: emergency response", "• 目的：緊急対応", "• 目的：紧急应对"], "• 보관: 공연 종료 후 24시간 안 파기": ["• Kept: deleted within 24 hours after the show", "• 保管：公演終了後24時間以内に削除", "• 保存：演出结束后24小时内删除"], "• 동의하지 않아도 신고 가능": ["• You can still report if you don't agree", "• 同意しなくても通報できます", "• 不同意也可以报告"], "다른 회차도 관람해요 (선택)": ["I'm coming to another show (optional)", "別の公演も観覧します（任意）", "我还会观看其他场次（选填）"], "정보 보관에 동의하면 저장 후 6자리 불러오기 코드를 드려요. 다음 회차엔 코드만 넣으면 돼요.": ["If you agree to keep your info, you'll get a 6-digit code. Next time, just enter the code.", "保管に同意すると保存後に6桁のコードをお渡しします。次回はコードを入れるだけです。", "同意保存后将提供6位调取码，下一场只需输入代码。"], "저장": ["Save", "保存", "保存"], "펜스 QR 구역 자동 입력": ["Zone filled from fence QR", "フェンスQRでブロック自動入力", "已根据围栏二维码填写区域"], "등록된 좌석 자동 입력": ["Registered seat filled in", "登録済みの座席を自動入力", "已自动填写登记座位"], "층·구역을 골라 주세요": ["Choose floor / zone", "階・ブロックを選んでください", "请选择楼层/区域"], "응급 신고": ["Emergency report", "緊急通報", "紧急报告"], "펜스 QR": ["Fence QR", "フェンスQR", "围栏二维码"], "팔찌 QR": ["Wristband QR", "リストバンドQR", "手环二维码"], "의식·호흡이 없으면 119 먼저": ["Not conscious or not breathing? Call 119 first", "意識・呼吸がなければまず119", "无意识或无呼吸，请先拨打119"], "심정지가 의심되면 바로 119에 전화하세요": ["If you suspect cardiac arrest, call 119 now", "心停止が疑われたらすぐ119に電話してください", "怀疑心脏骤停请立即拨打119"], "현재 위치": ["Location", "現在地", "当前位置"], "의식이 있나요?": ["Is the person conscious?", "意識はありますか？", "患者有意识吗？"], "다친 곳(외상)이 있나요?": ["Any visible injury?", "けが（外傷）はありますか？", "有外伤吗？"], "전송 중…": ["Sending…", "送信中…", "发送中…"], "신고 접수": ["Send report", "通報する", "提交报告"], "위치를 먼저 골라 주세요": ["Choose a location first", "先に場所を選んでください", "请先选择位置"], "의식·외상을 고르면 접수할 수 있어요 (모르면 모르겠음)": ["Answer both questions to send (\"Not sure\" is fine)", "意識・外傷を選ぶと通報できます（わからなければ「わからない」）", "选择意识和外伤后即可提交（不确定可选“不知道”）"], "누르면 응급처치실과 구역 스태프에게 바로 전송됩니다": ["Goes straight to the first-aid room and nearby staff", "押すと救護室と担当スタッフにすぐ届きます", "点击后立即发送给急救室和区域工作人员"], "접수 후 10초 안에는 취소할 수 있어요.": ["You can cancel within 10 seconds after sending.", "送信後10秒以内なら取り消せます。", "提交后10秒内可以取消。"], "있음": ["Yes", "はい", "有"], "없음": ["No", "いいえ", "没有"], "모르겠음": ["Not sure", "わからない", "不知道"], "앞": ["Front", "前方", "前"], "중간": ["Middle", "中央", "中"], "뒤": ["Back", "後方", "后"], "접수 완료": ["Received", "受付完了", "已受理"], "신고가 전달됐어요": ["Your report was sent", "通報が届きました", "报告已送达"], "스태프가 가고 있어요.<br>환자 곁에서 자리를 지켜 주세요.": ["Staff are on the way.<br>Please stay with the person.", "スタッフが向かっています。<br>患者のそばにいてください。", "工作人员正在赶来。<br>请留在患者身边。"], "화면 닫기": ["Close", "画面を閉じる", "关闭页面"], "상태가 나빠지면(의식·호흡이 없으면) 바로 119에 전화하세요.": ["If they get worse (not conscious or not breathing), call 119 right away.", "状態が悪化したら（意識・呼吸がなければ）すぐ119に電話してください。", "如情况恶化（无意识或无呼吸），请立即拨打119。"], "스태프에게 알림이 갔어요": ["Staff have been alerted", "スタッフに通知しました", "已通知工作人员"], "스태프가 출동했어요": ["Staff are on the way", "スタッフが出動しました", "工作人员已出发"], "스태프가 도착했어요": ["Staff have arrived", "スタッフが到着しました", "工作人员已到达"], "인계가 끝났어요": ["Handed over to medical staff", "引き継ぎが完了しました", "已完成交接"], "신고를 취소했어요": ["Report cancelled", "通報を取り消しました", "报告已取消"], "스태프가 AED를 가지고 오고 있어요": ["Staff are bringing an AED", "スタッフがAEDを持って向かっています", "工作人员正携带AED赶来"], "취소됨": ["Cancelled", "取消済み", "已取消"], "최우선 응급": ["Top priority", "最優先の緊急", "最高优先紧急"], "지금 119에 전화하고<br>가슴압박을 하세요": ["Call 119 now and<br>start chest compressions", "今すぐ119に電話し<br>胸骨圧迫をしてください", "请立即拨打119<br>并进行胸外按压"], "스태프가 AED를 가지고 가고 있어요": ["Staff are bringing an AED", "スタッフがAEDを持って向かっています", "工作人员正携带AED赶来"], "주변 관객에게 \"도와주세요! 119 통화 중입니다\"라고 알리세요.": ["Tell people nearby: “Help! I'm on the phone with 119.”", "周りの観客に「助けてください！119に電話中です」と伝えてください。", "告诉周围观众：“请帮忙！正在拨打119。”"], "신고가 접수됐어요.<br>스태프가 가고 있어요": ["Report received.<br>Staff are on the way", "通報を受け付けました。<br>スタッフが向かっています", "报告已受理。<br>工作人员正在赶来"], "위치": ["Location", "場所", "位置"], "실수로 눌렀어요 ({0}초 안에 취소)": ["Sent by mistake (cancel within {0}s)", "間違えて押しました（{0}秒以内に取消）", "误操作（{0}秒内取消）"], "스태프가 빠르게 이동 중이에요. 자리를 지켜 주세요.": ["Staff are hurrying over. Please stay where you are.", "スタッフが急いで向かっています。その場にいてください。", "工作人员正快速赶来，请留在原地。"], "환자가 반응하지 않으며 호흡이 없거나 비정상적입니다": ["The person is unresponsive and not breathing normally", "反応がなく、呼吸がないか異常です", "患者无反应，无呼吸或呼吸异常"], "119 전화하기": ["Call 119", "119に電話", "拨打119"], "시연에서는 전화가 걸리지 않아요.": ["No real call is made in the demo.", "デモでは電話はかかりません。", "演示中不会真正拨打。"], "119에 전화하기": ["Call 119", "119に電話する", "拨打119"], "가슴 한가운데를 세게, 빠르게 누르기": ["Push hard and fast in the center of the chest", "胸の真ん中を強く速く押す", "用力快速按压胸部正中"], "주변에 알리기: \"도와주세요! 119 통화 중입니다\"": ["Tell others: “Help! I'm on the phone with 119”", "周りに知らせる：「助けてください！119に電話中です」", "告诉周围：“请帮忙！正在拨打119”"], "신고 화면으로 돌아가기": ["Back to report", "通報画面に戻る", "返回报告页面"], "시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.": ["Demo screen. No real reports, calls or texts are made.", "デモ画面です。実際の通報・電話・SMSは行われません。", "演示页面，不会真正报告、拨打或发短信。"], "코드를 찾지 못했어요": ["Couldn't find that code", "コードが見つかりません", "未找到该代码"], "정보를 불러왔어요. 오늘 좌석만 골라 주세요": ["Info loaded. Just choose today's seat", "情報を読み込みました。今日の座席だけ選んでください", "信息已调取，只需选择今天的座位"], "시연용: 실제로 전화가 걸리지 않습니다": ["Demo: no real call is made", "デモ：実際には電話がかかりません", "演示：不会真正拨打"], "만 14세 미만은 보호자 동의가 있어야 등록돼요": ["Under 14s need a guardian's consent to register", "14歳未満は保護者の同意が必要です", "未满14周岁需监护人同意才能登记"], "지병·가지고 있는 약을 저장하려면 동의가 필요해요": ["Consent is needed to save conditions and medicine", "持病・薬を保存するには同意が必要です", "保存慢性病和药物信息需要您同意"], "코드 문자를 보냈어요 (시연)": ["Code texted (demo)", "コードをSMSで送りました（デモ）", "代码短信已发送（演示）"], "불러오는 중…": ["Loading…", "読み込み中…", "加载中…"], "새 메시지": ["New message", "新規メッセージ", "新信息"], "받는 사람": ["To", "宛先", "收件人"], "보내기": ["Send", "送信", "发送"], "시연용: 실제로 보내지 않아요": ["Demo: not actually sent", "デモ：実際には送信しません", "演示：不会实际发送"], "닫기": ["Close", "閉じる", "关闭"], "신고가 전달됐어요.<br>이제 브라우저 탭을 닫아 주세요.": ["Your report was sent.<br>You can close this tab now.", "通報が届きました。<br>ブラウザのタブを閉じてください。", "报告已送达。<br>现在可以关闭浏览器标签页。"], "심장 질환": ["Heart disease", "心臓病", "心脏病"], "당뇨": ["Diabetes", "糖尿病", "糖尿病"], "천식": ["Asthma", "喘息", "哮喘"], "뇌전증": ["Epilepsy", "てんかん", "癫痫"], "알레르기": ["Allergy", "アレルギー", "过敏"], "기타": ["Other", "その他", "其他"], "한국": ["Korea", "韓国", "韩国"], "미국·캐나다": ["USA/Canada", "アメリカ・カナダ", "美国/加拿大"], "일본": ["Japan", "日本", "日本"], "중국": ["China", "中国", "中国"], "대만": ["Taiwan", "台湾", "台湾"], "홍콩": ["Hong Kong", "香港", "香港"], "태국": ["Thailand", "タイ", "泰国"], "베트남": ["Vietnam", "ベトナム", "越南"], "필리핀": ["Philippines", "フィリピン", "菲律宾"], "인도네시아": ["Indonesia", "インドネシア", "印度尼西亚"], "말레이시아": ["Malaysia", "マレーシア", "马来西亚"], "싱가포르": ["Singapore", "シンガポール", "新加坡"], "호주": ["Australia", "オーストラリア", "澳大利亚"], "영국": ["UK", "イギリス", "英国"], "프랑스": ["France", "フランス", "法国"], "독일": ["Germany", "ドイツ", "德国"], "멕시코": ["Mexico", "メキシコ", "墨西哥"], "브라질": ["Brazil", "ブラジル", "巴西"]};
+const TR = {"신고 상태 보기 (취소·진행 상황)": ["View report status (cancel · progress)", "通報の状況を見る（取消・進行状況）", "查看报告状态（取消・进度）"], "• 응급 시 119 구급대·의료진에게 전달": ["• In an emergency, shared with 119 paramedics and medical staff", "• 緊急時は119救急隊・医療スタッフに伝えます", "• 紧急时提供给119急救人员和医护人员"], "반응이 없고 숨을 안 쉬거나 헐떡이면 바로 가슴압박을 하세요": ["If they do not respond and are not breathing or only gasping, start chest compressions now", "反応がなく、息をしていないか、あえぐような呼吸なら、すぐ胸骨圧迫をしてください", "如果没有反应且没有呼吸或只是喘息，请立即进行胸外按压"], "등록이 끝났어요.<br>응급 상황이 생기면 팔찌 QR을 다시 찍으세요.": ["You're registered.<br>In an emergency, scan the wristband QR again.", "登録が完了しました。<br>緊急時はリストバンドのQRをもう一度読み取ってください。", "登记完成。<br>如遇紧急情况，请再次扫描手环二维码。"], "정보 수정": ["Edit my info", "情報を修正", "修改信息"], "여러 번 틀려서 1분 동안 입력할 수 없어요": ["Too many wrong tries. Please wait 1 minute.", "何度も間違えたため、1分間入力できません", "错误次数过多，请1分钟后再试"], "공유해서 저장해 둔 6자리 코드를 넣으세요": ["Enter the 6-digit code you saved", "共有して保存した6桁のコードを入力してください", "请输入您保存的6位代码"], "시연용 화면이에요. 실제 이름·연락처·지병은 넣지 마세요 (예시로 입력)": ["Demo only. Please don't enter your real name, phone or health info (use examples)", "デモ画面です。本名・連絡先・持病は入力しないでください（例で入力）", "此为演示页面，请勿填写真实姓名、电话或病情（请用示例）"], "코드 공유하기": ["Share code", "コードを共有", "分享代码"], "(비상) 연락처": ["Emergency contact", "緊急連絡先", "紧急联系电话"], "응급 시 연락받을 번호예요 (본인 또는 보호자)": ["Number to reach in an emergency (you or a family member)", "緊急時に連絡を受ける番号です（本人または家族）", "紧急时联系的号码（本人或家人）"], "공유해서 저장": ["Share to save", "共有して保存", "分享保存"], "코드 복사": ["Copy code", "コードをコピー", "复制代码"], "코드를 복사했어요. 메모나 메시지에 붙여 넣어 두세요": ["Code copied. Paste it into your notes or messages", "コードをコピーしました。メモなどに貼り付けて保存してください", "已复制代码，请粘贴到备忘录或信息中保存"], "복사하지 못했어요. 화면을 캡처해 두세요": ["Couldn't copy. Please take a screenshot", "コピーできませんでした。スクリーンショットを撮ってください", "无法复制，请截屏保存"], "응급 팔찌 등록": ["Emergency wristband", "緊急リストバンド登録", "紧急手环登记"], "팔찌 QR 인식 완료": ["Wristband QR scanned", "リストバンドQRを読み取りました", "已识别手环二维码"], "내 팔찌 등록하기": ["Register my wristband", "リストバンドを登録", "登记我的手环"], "정보를 넣어 두면 응급 시 더 빨리 도울 수 있어요": ["With your info, staff can help you faster in an emergency", "情報を登録すると、緊急時により早く助けられます", "登记信息后，紧急时能更快帮助您"], "입력한 정보는 응급 시 스태프·의료팀만 볼 수 있어요.": ["Only staff and the medical team can see your info, and only in an emergency.", "入力した情報は緊急時にスタッフと医療チームだけが見られます。", "您填写的信息仅在紧急时由工作人员和医疗团队查看。"], "등록 시작": ["Start", "登録をはじめる", "开始登记"], "다른 회차에서 받은 불러오기 코드": ["Code from another show", "別の公演で受け取ったコード", "其他场次获得的调取码"], "6자리 코드 (다 넣으면 바로 불러와요)": ["6-digit code (loads automatically)", "6桁のコード（入力すると自動で読み込み）", "6位代码（输入完自动调取）"], "불러오기": ["Load", "読み込む", "调取"], "시연: 팔찌 #{0}에서 저장해 둔 코드가 들어가 있어요. 「불러오기」를 누르세요": ["Demo: the code saved from band #{0} is filled in. Tap “Load”.", "デモ：リストバンド#{0}で保存したコードが入っています。「読み込む」を押してください", "演示：已填入手环#{0}保存的代码，请点“调取”"], "시연용 예시 코드: 482915": ["Demo sample code: 482915", "デモ用サンプルコード：482915", "演示示例代码：482915"], "다른 회차도 관람하나요?": ["Coming to another show?", "別の公演も観覧しますか？", "还会观看其他场次吗？"], "지난 회차에 받은 6자리 코드가 있으면 다시 입력하지 않아도 돼요": ["If you have a 6-digit code from a previous show, no need to enter your info again", "前回の公演で受け取った6桁のコードがあれば、再入力は不要です", "如有上一场获得的6位代码，无需重新填写"], "코드 입력": ["Enter code", "コード入力", "输入代码"], "응급 신고하기 — 입력하지 않아도 신고는 똑같이 돼요": ["Report an emergency — works even without registering", "緊急通報 — 登録しなくても通報できます", "紧急报告 — 不登记也能报告"], "등록됐어요!": ["Registered!", "登録しました！", "登记完成！"], "응급 시 스태프·의료팀만 볼 수 있어요": ["Only staff and the medical team can see it in an emergency", "緊急時にスタッフと医療チームだけが見られます", "仅在紧急时由工作人员和医疗团队查看"], "연결된 팔찌 ID": ["Linked wristband ID", "連携したリストバンドID", "已关联手环ID"], "QR 등록됨": ["QR linked", "QR登録済み", "二维码已登记"], "좌석": ["Seat", "座席", "座位"], "미입력": ["Not entered", "未入力", "未填写"], "불러오기 코드": ["Recall code", "呼び出しコード", "调取码"], "다음 회차에 새 팔찌를 찍고 이 코드를 넣으면 다시 입력하지 않아도 돼요.": ["At your next show, scan the new wristband and enter this code — no need to re-enter your info.", "次の公演で新しいリストバンドを読み取り、このコードを入力すれば再入力は不要です。", "下一场扫描新手环并输入此代码，无需重新填写。"], "문자": ["SMS", "SMS", "短信"], "시연: 실제 발송 안 함": ["Demo: not actually sent", "デモ：実際には送信しません", "演示：不会实际发送"], "[STARLIGHT LIVE] 다음 회차 불러오기 코드 {0}. 새 팔찌를 찍고 「코드 입력」에 넣으세요. 공연 기간 종료 후 24시간 안 파기.": ["[STARLIGHT LIVE] Your recall code for the next show: {0}. Scan your new wristband and tap “Enter code”. Deleted within 24 hours after the run ends.", "[STARLIGHT LIVE] 次回公演の呼び出しコード {0}。新しいリストバンドを読み取り「コード入力」に入れてください。公演期間終了後24時間以内に削除。", "[STARLIGHT LIVE] 下一场调取码 {0}。请扫描新手环并在“输入代码”中填写。演出期结束后24小时内删除。"], "문자 보냄 {0} (시연)": ["SMS sent {0} (demo)", "SMS送信 {0}（デモ）", "短信已发送 {0}（演示）"], "이 번호로 코드 문자 보내기": ["Text the code to this number", "この番号にコードをSMSで送る", "把代码发短信到此号码"], "연락처를 넣지 않아 문자로 보내지 못했어요. 코드를 적어 두세요.": ["No phone number, so we couldn't text it. Please write the code down.", "連絡先がないためSMSで送れませんでした。コードを控えてください。", "未填写联系方式，无法发送短信。请记下代码。"], "정보 보관에 동의하면 6자리 불러오기 코드를 드려요": ["Agree to keep your info and we'll give you a 6-digit code", "情報の保管に同意すると6桁のコードをお渡しします", "同意保存信息后将提供6位调取码"], "보관에 동의하고 코드 받기": ["Agree and get a code", "保管に同意してコードを受け取る", "同意保存并获取代码"], "응급 상황이 생기면 팔찌 QR을 다시 찍으세요": ["In an emergency, scan the wristband QR again", "緊急時はリストバンドのQRをもう一度読み取ってください", "紧急时请再次扫描手环二维码"], "응급 정보 입력": ["Emergency info", "緊急情報の入力", "填写紧急信息"], "모두 선택 사항이에요. 넣어 둔 만큼 더 빨리 도울 수 있어요.": ["Everything is optional. The more you add, the faster we can help.", "すべて任意です。入力するほど早く助けられます。", "全部为选填。填写越多，帮助越快。"], "만 14세 미만이에요": ["I'm under 14", "14歳未満です", "我未满14周岁"], "보호자(법정대리인)가 함께 보고 동의했어요": ["My parent/guardian has read this and agrees", "保護者（法定代理人）が確認して同意しました", "监护人（法定代理人）已阅读并同意"], "만 14세 미만은 보호자 동의가 있어야 등록돼요. 등록하지 않아도 신고는 할 수 있어요.": ["Under 14s need a guardian's consent to register. You can still report without registering.", "14歳未満は保護者の同意が必要です。登録しなくても通報はできます。", "未满14周岁需监护人同意才能登记。不登记也可以报告。"], "이름": ["Name", "名前", "姓名"], "선택": ["Optional", "任意", "选填"], "이름을 입력해 주세요": ["Your name", "名前を入力", "请输入姓名"], "연락처": ["Phone", "電話番号", "联系电话"], "국가 번호": ["Country code", "国番号", "国家代码"], "휴대폰 번호": ["Mobile number", "携帯番号", "手机号码"], "좌석 (스탠딩은 구역 선택)": ["Seat (standing: choose zone)", "座席（スタンディングはブロックを選択）", "座位（站区请选区域）"], "예: B구역 5열 12번": ["e.g. Zone B, Row 5, Seat 12", "例：Bブロック 5列 12番", "例：B区 5排 12号"], "좌석 번호": ["Seat number", "座席番号", "座位号"], "지병 (선택)": ["Medical conditions (optional)", "持病（任意）", "慢性病（选填）"], "다중 선택 가능": ["Choose any", "複数選択可", "可多选"], "지금 가지고 있는 약 (선택)": ["Medicine you have with you (optional)", "今持っている薬（任意）", "随身携带的药（选填）"], "본인 약 사용을 도와요": ["We help you use your own", "ご本人の薬の使用を手伝います", "协助您使用自己的药"], "지금 가지고 있는 약": ["Medicine you have with you", "今持っている薬", "随身携带的药"], "예: 저혈당용 사탕, 에피네프린 자가주사기, 흡입기": ["e.g. candy for low blood sugar, EpiPen, inhaler", "例：低血糖用のあめ、エピペン、吸入器", "例：低血糖用糖果、肾上腺素笔、吸入器"], "둔 곳": ["Where", "置き場所", "存放位置"], "예: 가방 앞주머니": ["e.g. front pocket of bag", "例：かばんの前ポケット", "例：包的前袋"], "응급 시 스태프가 본인 약을 쓰도록 도와요. 약을 대신 주지는 않아요.": ["In an emergency, staff help you use your own medicine. They won't give you medicine themselves.", "緊急時はスタッフがご本人の薬の使用を手伝います。代わりに薬を与えることはしません。", "紧急时工作人员协助您使用自己的药，不会代为给药。"], "[필수 아님] 민감정보(지병·가지고 있는 약) 수집·이용 동의": ["[Optional] Consent to collect and use sensitive info (conditions, medicine)", "［任意］機微情報（持病・持っている薬）の収集・利用への同意", "［选填］同意收集和使用敏感信息（慢性病、所带药物）"], "• 목적: 응급 대응": ["• Purpose: emergency response", "• 目的：緊急対応", "• 目的：紧急应对"], "• 보관: 공연 종료 후 24시간 안 파기": ["• Kept: deleted within 24 hours after the show", "• 保管：公演終了後24時間以内に削除", "• 保存：演出结束后24小时内删除"], "• 동의하지 않아도 신고 가능": ["• You can still report if you don't agree", "• 同意しなくても通報できます", "• 不同意也可以报告"], "다른 회차도 관람해요 (선택)": ["I'm coming to another show (optional)", "別の公演も観覧します（任意）", "我还会观看其他场次（选填）"], "정보 보관에 동의하면 저장 후 6자리 불러오기 코드를 드려요. 다음 회차엔 코드만 넣으면 돼요.": ["If you agree to keep your info, you'll get a 6-digit code. Next time, just enter the code.", "保管に同意すると保存後に6桁のコードをお渡しします。次回はコードを入れるだけです。", "同意保存后将提供6位调取码，下一场只需输入代码。"], "저장": ["Save", "保存", "保存"], "펜스 QR 구역 자동 입력": ["Zone filled from fence QR", "フェンスQRでブロック自動入力", "已根据围栏二维码填写区域"], "등록된 좌석 자동 입력": ["Registered seat filled in", "登録済みの座席を自動入力", "已自动填写登记座位"], "층·구역을 골라 주세요": ["Choose floor / zone", "階・ブロックを選んでください", "请选择楼层/区域"], "응급 신고": ["Emergency report", "緊急通報", "紧急报告"], "펜스 QR": ["Fence QR", "フェンスQR", "围栏二维码"], "팔찌 QR": ["Wristband QR", "リストバンドQR", "手环二维码"], "의식·호흡이 없으면 119 먼저": ["Not conscious or not breathing? Call 119 first", "意識・呼吸がなければまず119", "无意识或无呼吸，请先拨打119"], "심정지가 의심되면 바로 119에 전화하세요": ["If you suspect cardiac arrest, call 119 now", "心停止が疑われたらすぐ119に電話してください", "怀疑心脏骤停请立即拨打119"], "현재 위치": ["Location", "現在地", "当前位置"], "의식이 있나요?": ["Is the person conscious?", "意識はありますか？", "患者有意识吗？"], "다친 곳(외상)이 있나요?": ["Any visible injury?", "けが（外傷）はありますか？", "有外伤吗？"], "전송 중…": ["Sending…", "送信中…", "发送中…"], "신고 접수": ["Send report", "通報する", "提交报告"], "위치를 먼저 골라 주세요": ["Choose a location first", "先に場所を選んでください", "请先选择位置"], "의식·외상을 고르면 접수할 수 있어요 (모르면 모르겠음)": ["Answer both questions to send (\"Not sure\" is fine)", "意識・外傷を選ぶと通報できます（わからなければ「わからない」）", "选择意识和外伤后即可提交（不确定可选“不知道”）"], "누르면 응급처치실과 구역 스태프에게 바로 전송됩니다": ["Goes straight to the first-aid room and nearby staff", "押すと救護室と担当スタッフにすぐ届きます", "点击后立即发送给急救室和区域工作人员"], "접수 후 10초 안에는 취소할 수 있어요.": ["You can cancel within 10 seconds after sending.", "送信後10秒以内なら取り消せます。", "提交后10秒内可以取消。"], "있음": ["Yes", "はい", "有"], "없음": ["No", "いいえ", "没有"], "모르겠음": ["Not sure", "わからない", "不知道"], "앞": ["Front", "前方", "前"], "중간": ["Middle", "中央", "中"], "뒤": ["Back", "後方", "后"], "접수 완료": ["Received", "受付完了", "已受理"], "신고가 전달됐어요": ["Your report was sent", "通報が届きました", "报告已送达"], "스태프가 가고 있어요.<br>환자 곁에서 자리를 지켜 주세요.": ["Staff are on the way.<br>Please stay with the person.", "スタッフが向かっています。<br>患者のそばにいてください。", "工作人员正在赶来。<br>请留在患者身边。"], "화면 닫기": ["Close", "画面を閉じる", "关闭页面"], "상태가 나빠지면(의식·호흡이 없으면) 바로 119에 전화하세요.": ["If they get worse (not conscious or not breathing), call 119 right away.", "状態が悪化したら（意識・呼吸がなければ）すぐ119に電話してください。", "如情况恶化（无意识或无呼吸），请立即拨打119。"], "스태프에게 알림이 갔어요": ["Staff have been alerted", "スタッフに通知しました", "已通知工作人员"], "스태프가 출동했어요": ["Staff are on the way", "スタッフが出動しました", "工作人员已出发"], "스태프가 도착했어요": ["Staff have arrived", "スタッフが到着しました", "工作人员已到达"], "인계가 끝났어요": ["Handed over to medical staff", "引き継ぎが完了しました", "已完成交接"], "신고를 취소했어요": ["Report cancelled", "通報を取り消しました", "报告已取消"], "스태프가 AED를 가지고 오고 있어요": ["Staff are bringing an AED", "スタッフがAEDを持って向かっています", "工作人员正携带AED赶来"], "취소됨": ["Cancelled", "取消済み", "已取消"], "최우선 응급": ["Top priority", "最優先の緊急", "最高优先紧急"], "지금 119에 전화하고<br>가슴압박을 하세요": ["Call 119 now and<br>start chest compressions", "今すぐ119に電話し<br>胸骨圧迫をしてください", "请立即拨打119<br>并进行胸外按压"], "스태프가 AED를 가지고 가고 있어요": ["Staff are bringing an AED", "スタッフがAEDを持って向かっています", "工作人员正携带AED赶来"], "주변 관객에게 \"도와주세요! 119 통화 중입니다\"라고 알리세요.": ["Tell people nearby: “Help! I'm on the phone with 119.”", "周りの観客に「助けてください！119に電話中です」と伝えてください。", "告诉周围观众：“请帮忙！正在拨打119。”"], "신고가 접수됐어요.<br>스태프가 가고 있어요": ["Report received.<br>Staff are on the way", "通報を受け付けました。<br>スタッフが向かっています", "报告已受理。<br>工作人员正在赶来"], "위치": ["Location", "場所", "位置"], "실수로 눌렀어요 ({0}초 안에 취소)": ["Sent by mistake (cancel within {0}s)", "間違えて押しました（{0}秒以内に取消）", "误操作（{0}秒内取消）"], "스태프가 빠르게 이동 중이에요. 자리를 지켜 주세요.": ["Staff are hurrying over. Please stay where you are.", "スタッフが急いで向かっています。その場にいてください。", "工作人员正快速赶来，请留在原地。"], "환자가 반응하지 않으며 호흡이 없거나 비정상적입니다": ["The person is unresponsive and not breathing normally", "反応がなく、呼吸がないか異常です", "患者无反应，无呼吸或呼吸异常"], "119 전화하기": ["Call 119", "119に電話", "拨打119"], "시연에서는 전화가 걸리지 않아요.": ["No real call is made in the demo.", "デモでは電話はかかりません。", "演示中不会真正拨打。"], "119에 전화하기": ["Call 119", "119に電話する", "拨打119"], "가슴 한가운데를 세게, 빠르게 누르기": ["Push hard and fast in the center of the chest", "胸の真ん中を強く速く押す", "用力快速按压胸部正中"], "주변에 알리기: \"도와주세요! 119 통화 중입니다\"": ["Tell others: “Help! I'm on the phone with 119”", "周りに知らせる：「助けてください！119に電話中です」", "告诉周围：“请帮忙！正在拨打119”"], "신고 화면으로 돌아가기": ["Back to report", "通報画面に戻る", "返回报告页面"], "시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.": ["Demo screen. No real reports, calls or texts are made.", "デモ画面です。実際の通報・電話・SMSは行われません。", "演示页面，不会真正报告、拨打或发短信。"], "코드를 찾지 못했어요": ["Couldn't find that code", "コードが見つかりません", "未找到该代码"], "정보를 불러왔어요. 오늘 좌석만 골라 주세요": ["Info loaded. Just choose today's seat", "情報を読み込みました。今日の座席だけ選んでください", "信息已调取，只需选择今天的座位"], "시연용: 실제로 전화가 걸리지 않습니다": ["Demo: no real call is made", "デモ：実際には電話がかかりません", "演示：不会真正拨打"], "만 14세 미만은 보호자 동의가 있어야 등록돼요": ["Under 14s need a guardian's consent to register", "14歳未満は保護者の同意が必要です", "未满14周岁需监护人同意才能登记"], "지병·가지고 있는 약을 저장하려면 동의가 필요해요": ["Consent is needed to save conditions and medicine", "持病・薬を保存するには同意が必要です", "保存慢性病和药物信息需要您同意"], "코드 문자를 보냈어요 (시연)": ["Code texted (demo)", "コードをSMSで送りました（デモ）", "代码短信已发送（演示）"], "불러오는 중…": ["Loading…", "読み込み中…", "加载中…"], "새 메시지": ["New message", "新規メッセージ", "新信息"], "받는 사람": ["To", "宛先", "收件人"], "보내기": ["Send", "送信", "发送"], "시연용: 실제로 보내지 않아요": ["Demo: not actually sent", "デモ：実際には送信しません", "演示：不会实际发送"], "닫기": ["Close", "閉じる", "关闭"], "신고가 전달됐어요.<br>이제 브라우저 탭을 닫아 주세요.": ["Your report was sent.<br>You can close this tab now.", "通報が届きました。<br>ブラウザのタブを閉じてください。", "报告已送达。<br>现在可以关闭浏览器标签页。"], "심장 질환": ["Heart disease", "心臓病", "心脏病"], "당뇨": ["Diabetes", "糖尿病", "糖尿病"], "천식": ["Asthma", "喘息", "哮喘"], "뇌전증": ["Epilepsy", "てんかん", "癫痫"], "알레르기": ["Allergy", "アレルギー", "过敏"], "기타": ["Other", "その他", "其他"], "한국": ["Korea", "韓国", "韩国"], "미국·캐나다": ["USA/Canada", "アメリカ・カナダ", "美国/加拿大"], "일본": ["Japan", "日本", "日本"], "중국": ["China", "中国", "中国"], "대만": ["Taiwan", "台湾", "台湾"], "홍콩": ["Hong Kong", "香港", "香港"], "태국": ["Thailand", "タイ", "泰国"], "베트남": ["Vietnam", "ベトナム", "越南"], "필리핀": ["Philippines", "フィリピン", "菲律宾"], "인도네시아": ["Indonesia", "インドネシア", "印度尼西亚"], "말레이시아": ["Malaysia", "マレーシア", "马来西亚"], "싱가포르": ["Singapore", "シンガポール", "新加坡"], "호주": ["Australia", "オーストラリア", "澳大利亚"], "영국": ["UK", "イギリス", "英国"], "프랑스": ["France", "フランス", "法国"], "독일": ["Germany", "ドイツ", "德国"], "멕시코": ["Mexico", "メキシコ", "墨西哥"], "브라질": ["Brazil", "ブラジル", "巴西"], "내 좌석 등록하기": ["Register my seat", "座席を登録", "登记我的座位"], "좌석을 등록해 두면 신고할 때 위치가 자동으로 들어가요": ["Register your seat and your location is filled in automatically when reporting", "座席を登録すると、通報時に場所が自動で入ります", "登记座位后，报告时会自动填写位置"], "쓰러진 사람을 보면": ["If someone collapses", "人が倒れたら", "如果有人倒下"], "119는 내 폰으로 (스피커 켜기)": ["Call 119 on your own phone (speaker on)", "119は自分のスマホで（スピーカーON）", "用自己的手机拨打119（开免提）"], "옆사람은 그 사람 팔찌를 찍어 AED 부르기": ["Someone nearby scans that person's wristband to call an AED", "そばの人はその人のリストバンドを読み取ってAEDを呼ぶ", "旁边的人扫描其手环呼叫AED"], "이름·연락처·건강정보는 받지 않아요. 좌석만 등록해요.": ["We don't collect your name, phone or health info. Only your seat.", "名前・連絡先・健康情報は受け取りません。座席だけ登録します。", "不收集姓名、电话或健康信息，只登记座位。"], "좌석 등록 시작": ["Register seat", "座席を登録する", "登记座位"], "응급 신고하기 — 등록하지 않아도 신고는 똑같이 돼요": ["Report an emergency — works without registering", "緊急通報 — 登録しなくても通報できます", "紧急报告 — 不登记也能报告"], "좌석은 신고할 때 위치로만 쓰여요": ["Your seat is only used as your location when reporting", "座席は通報時の場所としてのみ使われます", "座位仅用作报告时的位置"], "좌석 수정": ["Edit seat", "座席を修正", "修改座位"], "내 좌석 등록": ["My seat", "座席登録", "登记座位"], "선택 사항이에요. 이름·연락처·건강정보는 받지 않아요.": ["Optional. We don't collect your name, phone or health info.", "任意です。名前・連絡先・健康情報は受け取りません。", "选填。不收集姓名、电话或健康信息。"], "반응이 없으면 119는 내 폰으로 먼저": ["No response? Call 119 on your phone first", "反応がなければ、まず自分のスマホで119", "没有反应？先用自己的手机拨打119"], "스피커를 켜고 상담원 말대로 하세요. 이 화면은 AED와 스태프를 불러요": ["Turn on the speaker and follow the dispatcher. This screen calls the AED and staff", "スピーカーをONにして指令員の指示に従ってください。この画面はAEDとスタッフを呼びます", "打开免提，按调度员指示操作。此页面用于呼叫AED和工作人员"], "어깨를 두드려 보세요. 반응이 있나요?": ["Tap their shoulders. Do they respond?", "肩をたたいてください。反応はありますか？", "轻拍其肩膀，有反应吗？"], "AED·스태프 부르기": ["Call AED & staff", "AEDとスタッフを呼ぶ", "呼叫AED和工作人员"], "반응 여부를 고르면 부를 수 있어요 (모르면 모르겠음)": ["Choose a response to send (\"Not sure\" is fine)", "反応を選ぶと呼べます（わからなければ「わからない」）", "选择是否有反应后即可呼叫（不确定可选“不知道”）"], "누르면 응급처치실(AED)과 구역 스태프에게 바로 갑니다": ["Goes straight to the first-aid room (AED) and nearby staff", "押すと救護室（AED）と担当スタッフにすぐ届きます", "点击后立即发送给急救室（AED）和区域工作人员"], "반응이 없어지면 바로 내 폰으로 119에 전화하세요.": ["If they stop responding, call 119 on your phone right away.", "反応がなくなったら、すぐ自分のスマホで119に電話してください。", "如果失去反应，请立即用自己的手机拨打119。"], "스피커를 켜고 119 상담원 말대로 가슴압박을 하세요": ["Turn on the speaker and do chest compressions as the 119 dispatcher says", "スピーカーをONにして、119指令員の指示どおり胸骨圧迫をしてください", "打开免提，按119调度员指示进行胸外按压"], "내 폰으로 119에 전화하고 스피커 켜기": ["Call 119 on your phone and turn on the speaker", "自分のスマホで119に電話し、スピーカーをON", "用自己的手机拨打119并开免提"], "상담원 말대로 가슴 한가운데를 세게, 빠르게 누르기": ["As the dispatcher says, push hard and fast in the center of the chest", "指令員の指示どおり、胸の真ん中を強く速く押す", "按调度员指示，用力快速按压胸部正中"], "AED와 스태프는 이미 오고 있어요": ["The AED and staff are already on the way", "AEDとスタッフはすでに向かっています", "AED和工作人员已在路上"]};
 const LANGS = [['ko','한국어'],['en','EN'],['ja','日本語'],['zh','中文']];
 function LANG(){ const l=dget('lang',null); if(l) return l; const n=(navigator.language||'').slice(0,2); return ['en','ja','zh'].includes(n)?n:'ko'; }
 function L(s,...a){ const i={en:0,ja:1,zh:2}[LANG()]; let o=(i==null||!TR[s])?s:TR[s][i]; a.forEach((v,k)=>{ o=o.split('{'+k+'}').join(v); }); return o; }
@@ -254,6 +250,7 @@ async function resetAll(){
 }
 
 // ===== 신고 도우미 =====
+const noResp = r => r.consciousness==='없음'||r.consciousness==='모르겠음'; // 반응 없음·모르겠음: 신고자에게 119·가슴압박 안내
 const isOpen = r => r.status!=='closed' && r.status!=='cancelled';
 const openReports = () => Object.values(S.reports).filter(isOpen).sort((a,b)=>b.createdAt-a.createdAt);
 const allReports = () => Object.values(S.reports).sort((a,b)=>(isOpen(b)-isOpen(a))||(b.createdAt-a.createdAt));
@@ -271,7 +268,10 @@ const DARK = new Set(['S1','S2','S3','S4','M1']);
 const LIVE = new Set(['A3','A4','A5','S1','S2','S3','M1']);
 function go(s,p){ V={s,p:p||{}}; autoSms(); render(); scrollTo(0,0); }
 // 의식 없음 신고: 그 신고의 출동 화면에 있으면 119 문자 창을 한 번 자동으로 연다
-function autoSms(){
+function autoSms(){ // v1.7: 119는 발견한 관객이 폰으로 건다. 스태프는 도착해서 확인만 (자동 문자 창 없음)
+  return false;
+}
+function autoSmsOld(){
   if(V.s!=='S2') return false;
   const r=S.reports[V.p.id], opened=dget('smsOpened',[]);
   if(!r||!isOpen(r)||r.consciousness!=='없음'||r.reporter119At||opened.includes(r.id)) return false;
@@ -295,7 +295,7 @@ function loginScreen(s){ const mon=s==='M1';
   <div class="flex-1 p-6 flex flex-col justify-center gap-5 safe-b">
     <div class="text-center"><div class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 text-slate-200 mx-auto flex items-center justify-center text-2xl mb-3">${ic('lock')}</div>
       <h1 class="text-2xl font-extrabold text-white">${mon?'응급처치실 로그인':'스태프 로그인'}</h1>
-      <p class="text-sm text-slate-400 mt-2 leading-relaxed">관객의 지병·연락처가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
+      <p class="text-sm text-slate-400 mt-2 leading-relaxed">신고 위치가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
     <input type="text" id="login-code" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="근무 코드" aria-label="근무 코드" onkeydown="if(event.key==='Enter')ACT.login()" class="w-full h-14 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-2xl tracking-[0.3em] placeholder:text-slate-500 placeholder:tracking-normal placeholder:text-base">
     <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#b00d27] text-white font-bold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
     <p class="text-xs text-slate-500 text-center leading-relaxed">시연용 코드: <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b><br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
@@ -303,26 +303,24 @@ function loginScreen(s){ const mon=s==='M1';
 // 밝은 화면 선택 버튼 (aria-pressed 유지)
 const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-bold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
 // 어두운 화면 상태 표시 (의식·외상)
-const stChip = (k,v) => { const c = k==='의식'&&v==='없음' ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-bold'
-  : k==='의식'&&v==='있음' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
+const stChip = (k,v) => { const c = k==='반응'&&v==='없음' ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-bold'
+  : k==='반응'&&v==='있음' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
   : k==='외상'&&v==='있음' ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold' : 'bg-slate-700 text-slate-300 font-medium';
   return `<span class="inline-block px-2 py-0.5 rounded text-sm ${c}">${k}: ${esc(v||'모름')}</span>`; };
 const src = r => r.source==='place'?'펜스 QR 신고':'팔찌 QR 신고';
 // 등록 정보 카드 (스태프 화면)
-function regCard(b,o){
+function regCard(b,o){ // v1.7: 이름·연락처·건강정보는 받지 않는다. 위치만
   o=o||{};
-  if(!(b&&b.registered)) return `<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4"><span class="text-sm font-bold text-slate-300 flex items-center gap-1.5">${ic('circle-question','text-slate-400')} ${o.none||'등록 정보 없음'}</span>${o.extra||''}</div>`;
-  const m=medsText(b);
+  const seat=b&&b.registered&&b.zoneId?seatLabel(b):'';
   return `<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
-    <div class="flex items-start justify-between gap-2 mb-1"><span class="text-sm font-bold text-amber-400 flex items-center gap-1.5 min-w-0">${ic(o.urgent?'shield-heart':'notes-medical')} 등록 정보: 지병 ${esc(b.conditions.join(', ')||'입력 안 함')}</span><span class="shrink-0 text-[11px] font-semibold text-slate-400 bg-slate-700/70 px-2 py-0.5 rounded">스태프·의료팀만 보임</span></div>
-    ${m?`<p class="text-sm font-bold text-rose-300 mt-1.5">${ic('capsules')} 가진 약: ${esc(m)}${o.help?' → 본인이 쓰도록 돕기':''}</p>`:''}
-    <p class="text-sm text-slate-300 mt-1.5">이름: ${esc(b.name||'—')} / 비상 연락처: ${esc(b.phone||'—')} <span class="text-slate-400">(사전 등록 정보)</span></p>${o.extra||''}</div>`;
+    <span class="text-sm font-bold text-slate-200 flex items-center gap-1.5">${ic('location-dot','text-slate-400')} ${seat?'등록 좌석: '+esc(seat):(o.none||'좌석 미등록 (신고 때 고른 구역으로 출동)')}</span>
+    <p class="text-xs text-slate-400 mt-1.5">건강정보·연락처는 받지 않아요. 상태 판단은 응급처치실 의료 인력이 해요.</p>${o.extra||''}</div>`;
 }
 const loading = '<div class="p-8 text-center text-slate-500">불러오는 중… · Loading…</div>';
 
 const SCREENS = {
 HOME(p){
-  const cards=[['band-'+BAND_TOKEN['0001'],'팔찌 #0001','관객 폰 · 처음엔 등록, 다시 찍으면 신고'],['band-'+BAND_TOKEN['0002'],'팔찌 #0002','예시 등록 팔찌 · 스태프 폰으로 찍으면 환자 확인'],['band-'+BAND_TOKEN['0003'],'팔찌 #0003','다음 날 받은 새 팔찌 · 불러오기 코드로 정보 연결'],
+  const cards=[['band-'+BAND_TOKEN['0001'],'팔찌 #0001','관객 폰 · 처음엔 등록, 다시 찍으면 신고'],['band-'+BAND_TOKEN['0002'],'팔찌 #0002','좌석 등록된 팔찌 · 찍으면 바로 신고 (스태프 폰은 환자 확인)'],['band-'+BAND_TOKEN['0003'],'팔찌 #0003','미등록 팔찌 · 등록 없이 구역만 골라 신고'],
     ['qr-STAND-C','스탠딩 C구역 펜스 기둥','시연판 · 실제는 와이파이·문자 신고 QR']];
   return `<div class="min-h-[100dvh] max-w-6xl mx-auto flex flex-col">${lhdr('응급 팔찌 시연',pill('QR 허브','text-brand bg-red-50'))}
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
@@ -346,7 +344,7 @@ HOME(p){
 },
 
 // ---------- 관객 ----------
-A1(p){ const lc=latestCode(p.band); return `<div class="${COL}">${lhdr(L('응급 팔찌 등록'),pill('1 / 3','text-slate-400 bg-slate-100'))}
+A1(p){ return `<div class="${COL}">${lhdr(L('응급 팔찌 등록'),pill('1 / 3','text-slate-400 bg-slate-100'))}
   ${langBar()}<div class="flex-1 p-6 flex flex-col justify-between gap-6 safe-b">
     <div class="flex flex-col items-center text-center mt-2">
       <div class="relative w-56 h-44 rounded-3xl bg-red-50 mb-5" aria-hidden="true">
@@ -354,24 +352,20 @@ A1(p){ const lc=latestCode(p.band); return `<div class="${COL}">${lhdr(L('응급
         <div class="absolute right-6 bottom-10 w-28 h-12 rounded-full bg-brand flex items-center justify-center shadow-md"><span class="w-9 h-9 rounded-full bg-white text-brand flex items-center justify-center text-lg font-black">★</span></div>
       </div>
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand text-xs font-bold mb-3">${ic('qrcode')} ${L('팔찌 QR 인식 완료')}</div>
-      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">${L('내 팔찌 등록하기')}</h1>
-      <p class="text-slate-600 text-sm leading-relaxed px-2">${L('정보를 넣어 두면 응급 시 더 빨리 도울 수 있어요')}</p>
-      <div class="w-full mt-6 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">${L('내 좌석 등록하기')}</h1>
+      <p class="text-slate-600 text-sm leading-relaxed px-2">${L('좌석을 등록해 두면 신고할 때 위치가 자동으로 들어가요')}</p>
+      <div class="w-full mt-5 bg-red-50/70 border border-red-200 rounded-2xl p-4 text-left">
+        <p class="text-sm font-black text-brand mb-2">${L('쓰러진 사람을 보면')}</p>
+        <p class="text-sm text-slate-800 font-bold flex gap-2"><b class="text-brand">1</b><span>${L('119는 내 폰으로 (스피커 켜기)')}</span></p>
+        <p class="text-sm text-slate-800 font-bold flex gap-2 mt-1"><b class="text-brand">2</b><span>${L('옆사람은 그 사람 팔찌를 찍어 AED 부르기')}</span></p></div>
+      <div class="w-full mt-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
         <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 shrink-0 text-sm">${ic('shield-halved')}</div>
-        <div class="space-y-1 min-w-0"><p class="text-sm font-bold text-slate-800">STARLIGHT LIVE BAND #${esc(p.band)}</p><p class="text-xs leading-normal text-slate-500">${L('입력한 정보는 응급 시 스태프·의료팀만 볼 수 있어요.')}</p></div>
+        <div class="space-y-1 min-w-0"><p class="text-sm font-bold text-slate-800">STARLIGHT LIVE BAND #${esc(p.band)}</p><p class="text-xs leading-normal text-slate-500">${L('이름·연락처·건강정보는 받지 않아요. 좌석만 등록해요.')}</p></div>
       </div>
     </div>
     <div class="w-full flex flex-col gap-2">
-      <button class="${BTN_RED}" data-act="startReg">${L('등록 시작')} ${ic('arrow-right','text-sm')}</button>
-      ${p.recall||lc||p.band==='0003'?`<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col gap-2">
-        <p class="text-sm font-bold text-slate-800">${L('다른 회차에서 받은 불러오기 코드')}</p>
-        <div class="flex gap-2"><input type="text" id="recall" inputmode="numeric" placeholder="${L('6자리 코드 (다 넣으면 바로 불러와요)')}" value="" class="flex-1 min-w-0 h-12 px-4 rounded-xl border border-slate-300 text-lg tracking-widest text-slate-900 bg-white">
-          <button class="px-5 rounded-xl bg-slate-900 text-white font-bold" data-act="recall">${L('불러오기')}</button></div>
-        <p class="text-xs text-slate-400">${L('공유해서 저장해 둔 6자리 코드를 넣으세요')} · ${L('시연용 예시 코드: 482915')}</p></div>`
-      :`<div class="bg-white border-2 border-slate-200 rounded-2xl p-4 flex items-center gap-3">
-          <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-800">${ic('rotate','text-brand')} ${L('다른 회차도 관람하나요?')}</p><p class="text-xs text-slate-500 mt-0.5">${L('지난 회차에 받은 6자리 코드가 있으면 다시 입력하지 않아도 돼요')}</p></div>
-          <button class="shrink-0 min-h-[44px] px-4 rounded-xl bg-slate-900 text-white text-sm font-bold" data-act="recallOpen">${L('코드 입력')}</button></div>`}
-      <button class="w-full min-h-[52px] py-3 rounded-2xl border-2 border-brand text-brand bg-white text-sm font-bold flex items-center justify-center gap-2" data-act="toReport">${ic('bell')} ${L('응급 신고하기 — 입력하지 않아도 신고는 똑같이 돼요')}</button>${footL()}
+      <button class="${BTN_RED}" data-act="startReg">${L('좌석 등록 시작')} ${ic('arrow-right','text-sm')}</button>
+      <button class="w-full min-h-[52px] py-3 rounded-2xl border-2 border-brand text-brand bg-white text-sm font-bold flex items-center justify-center gap-2" data-act="toReport">${ic('bell')} ${L('응급 신고하기 — 등록하지 않아도 신고는 똑같이 돼요')}</button>${footL()}
     </div>
   </div></div>`; },
 
@@ -381,53 +375,23 @@ A2(p){
       <div class="text-center mt-3 mb-6">
         <div class="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600 mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">${ic('check')}</div>
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-2">${L('등록됐어요!')}</h1>
-        <p class="text-slate-600 text-sm leading-relaxed">${L('응급 시 스태프·의료팀만 볼 수 있어요')}</p></div>
+        <p class="text-slate-600 text-sm leading-relaxed">${L('좌석은 신고할 때 위치로만 쓰여요')}</p></div>
       <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4">
         <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-500 tracking-wider">${L('연결된 팔찌 ID')}</span><span class="text-xs font-bold text-brand bg-red-50 px-2 py-0.5 rounded">${L('QR 등록됨')}</span></div>
         <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-brand flex items-center justify-center text-white shrink-0">★</div>
           <div class="min-w-0"><p class="text-sm font-bold text-slate-800">STARLIGHT LIVE BAND #${esc(p.band)}</p><p class="text-xs text-slate-500">${L('좌석')}: ${esc(locL(seatLabel(b))||L('미입력'))}</p></div></div>
       </div>
-      ${b.recallCode?`<div class="mt-4 bg-red-50/60 border border-red-200 rounded-2xl p-5 text-center">
-          <p class="text-xs font-bold text-brand mb-2">${L('불러오기 코드')}</p>
-          <p class="text-3xl font-black tracking-[0.3em] text-slate-900 tabular-nums">${esc(b.recallCode.slice(0,3))} ${esc(b.recallCode.slice(3))}</p>
-          <button class="mt-3 inline-flex items-center gap-2 min-h-[48px] px-6 rounded-xl bg-slate-900 text-white font-bold text-sm" data-act="shareCode">${ic('share-nodes')} ${L('코드 공유하기')}</button>
-          <p class="text-xs text-slate-500 mt-2">${L('다음 회차에 새 팔찌를 찍고 이 코드를 넣으면 다시 입력하지 않아도 돼요.')}</p>
-</div>`
-        :`<div class="mt-4 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
-          <div><p class="text-sm font-bold text-slate-800">${L('다른 회차도 관람하나요?')}</p><p class="text-xs text-slate-500 mt-0.5">${L('정보 보관에 동의하면 6자리 불러오기 코드를 드려요')}</p></div>
-          <button class="w-full min-h-[48px] rounded-xl bg-slate-900 text-white font-bold text-sm" data-act="keep">${L('보관에 동의하고 코드 받기')}</button></div>`}
       </div>
-      <div><button class="w-full min-h-[48px] mb-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2" data-act="editReg">${ic('pen')} ${L('정보 수정')}</button><button class="w-full min-h-[52px] mb-4 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2" data-act="closeReg">${ic('xmark')} ${L('화면 닫기')}</button><p class="text-sm text-slate-500 text-center font-medium">${L('응급 상황이 생기면 팔찌 QR을 다시 찍으세요')}</p>${footL()}</div>
+      <div><button class="w-full min-h-[48px] mb-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm flex items-center justify-center gap-2" data-act="editReg">${ic('pen')} ${L('좌석 수정')}</button><button class="w-full min-h-[52px] mb-4 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-2" data-act="closeReg">${ic('xmark')} ${L('화면 닫기')}</button><p class="text-sm text-slate-500 text-center font-medium">${L('응급 상황이 생기면 팔찌 QR을 다시 찍으세요')}</p>${footL()}</div>
     </div></div>`; }
   const F=p.f, seat=F.zoneId&&!ZONES[F.zoneId].stand;
   const lab=(t,r)=>`<span class="flex items-center justify-between mb-1.5 gap-2"><span class="text-sm font-bold text-slate-700">${t}</span><span class="text-xs text-slate-400 font-semibold text-right">${r}</span></span>`;
   return `<div class="${COL}">${lhdr(L('응급 팔찌 등록'),pill('2 / 3','text-brand bg-red-50'),'backA1')}
   ${langBar()}<div class="flex-1 p-5 space-y-5 safe-b">
-    <div class="p-3 rounded-xl bg-red-600 text-white text-sm font-bold flex items-start gap-2">${ic('triangle-exclamation','mt-0.5')}<span>${L('시연용 화면이에요. 실제 이름·연락처·지병은 넣지 마세요 (예시로 입력)')}</span></div>
-    <div><h1 class="text-xl font-bold text-slate-900">${L('응급 정보 입력')}</h1><p class="text-sm text-slate-500 mt-0.5">${L('모두 선택 사항이에요. 넣어 둔 만큼 더 빨리 도울 수 있어요.')}</p></div>
-    <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2.5">
-      <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="f-minor" data-f="minor" ${F.minor?'checked':''} class="w-6 h-6 rounded accent-[#C8102E] shrink-0"><span class="text-sm font-bold text-slate-800">${L('만 14세 미만이에요')}</span></label>
-      <label class="flex items-start gap-3 cursor-pointer pl-9"><input type="checkbox" id="f-guardian" data-f="guardian" ${F.guardian?'checked':''} class="mt-0.5 w-5 h-5 rounded accent-[#C8102E] shrink-0"><span class="block text-xs leading-relaxed text-slate-600"><span class="font-bold text-slate-800">${L('보호자(법정대리인)가 함께 보고 동의했어요')}</span><span class="block text-slate-500">${L('만 14세 미만은 보호자 동의가 있어야 등록돼요. 등록하지 않아도 신고는 할 수 있어요.')}</span></span></label></div>
-    <label class="block">${lab(L('이름'),L('선택'))}<input type="text" id="f-name" data-f="name" maxlength="10" placeholder="${L('이름을 입력해 주세요')}" value="${esc(F.name)}" class="${INP}"></label>
-    <label class="block">${lab(L('(비상) 연락처'),L('선택'))}<span class="flex gap-2"><select data-f="cc" aria-label="${L('국가 번호')}" class="shrink-0 w-[7.5rem] h-12 px-2 rounded-xl border border-slate-300 bg-white text-base font-semibold text-slate-900">${ccOptions(F.cc||defCC())}</select>
-      <input type="text" id="f-phone" data-f="phone" inputmode="tel" maxlength="20" placeholder="${(F.cc||defCC())==='KR'?'010-0000-0000':L('휴대폰 번호')}" value="${esc(F.phone)}" class="${INP}"></span><span class="block text-xs text-slate-500 mt-1.5">${L('응급 시 연락받을 번호예요 (본인 또는 보호자)')}</span></label>
+    <div><h1 class="text-xl font-bold text-slate-900">${L('내 좌석 등록')}</h1><p class="text-sm text-slate-500 mt-0.5">${L('선택 사항이에요. 이름·연락처·건강정보는 받지 않아요.')}</p></div>
     <div>${lab(L('좌석 (스탠딩은 구역 선택)'),L('선택'))}
       <div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(z=>chip(F.zoneId===z,'fzone',z,locL(SHORT[z]))).join('')}</div>
       ${seat?`<input type="text" id="f-seat" data-f="seatDetail" placeholder="${L('예: B구역 5열 12번')}" aria-label="${L('좌석 번호')}" value="${esc(F.seatDetail)}" class="${INP} mt-2">`:''}</div>
-    <div>${lab(L('지병 (선택)'),L('다중 선택 가능'))}
-      <div class="flex flex-wrap gap-2">${CONDS.map(c=>chip(F.conditions.includes(c),'fcond',c,L(c))).join('')}</div></div>
-    <div>${lab(L('지금 가지고 있는 약 (선택)'),L('본인 약 사용을 도와요'))}
-      <input type="text" id="f-meds" data-f="medsText" maxlength="60" aria-label="${L('지금 가지고 있는 약')}" placeholder="${L('예: 저혈당용 사탕, 에피네프린 자가주사기, 흡입기')}" value="${esc(F.medsText)}" class="${INP}">
-      <label class="mt-2 flex items-center gap-2"><span class="shrink-0 text-sm font-bold text-slate-600">${L('둔 곳')}</span><input type="text" id="f-medswhere" data-f="medsWhere" maxlength="30" placeholder="${L('예: 가방 앞주머니')}" value="${esc(F.medsWhere)}" class="${INP}"></label>
-      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${L('응급 시 스태프가 본인 약을 쓰도록 도와요. 약을 대신 주지는 않아요.')}</p></div>
-    <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl"><label class="flex items-start gap-3 cursor-pointer">
-      <input type="checkbox" id="f-consent" data-f="consent" ${F.consent?'checked':''} class="mt-0.5 w-6 h-6 rounded accent-[#C8102E] shrink-0">
-      <span class="block text-xs leading-relaxed text-slate-600"><span class="text-sm font-bold text-slate-800">${L('[필수 아님] 민감정보(지병·가지고 있는 약) 수집·이용 동의')}</span>
-        <span class="block mt-1 space-y-0.5 text-slate-500"><span class="block">${L('• 목적: 응급 대응')}</span><span class="block">${L('• 응급 시 119 구급대·의료진에게 전달')}</span><span class="block">${L('• 보관: 공연 종료 후 24시간 안 파기')}</span><span class="block">${L('• 동의하지 않아도 신고 가능')}</span></span></span></label></div>
-    <div class="p-4 bg-white border-2 border-slate-200 rounded-2xl"><label class="flex items-start gap-3 cursor-pointer">
-      <input type="checkbox" id="f-keep" data-f="keep" ${F.keep?'checked':''} class="mt-0.5 w-6 h-6 rounded accent-[#C8102E] shrink-0">
-      <span class="block text-xs leading-relaxed text-slate-600"><span class="text-sm font-bold text-slate-800">${L('다른 회차도 관람해요 (선택)')}</span>
-        <span class="block mt-1 text-slate-500">${L('정보 보관에 동의하면 저장 후 6자리 불러오기 코드를 드려요. 다음 회차엔 코드만 넣으면 돼요.')}</span></span></label></div>
     <button class="${BTN_RED}" data-act="save">${L('저장')} ${ic('check','text-sm')}</button>${footL()}
   </div></div>`;
 },
@@ -444,19 +408,17 @@ A3(p){
   ${langBar()}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
     <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm">
       <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-sm font-black" aria-hidden="true">!</div>
-      <div><p class="text-base font-bold text-amber-900 leading-snug">${L('의식·호흡이 없으면 119 먼저')}</p><p class="text-xs text-amber-700 leading-snug mt-0.5">${L('심정지가 의심되면 바로 119에 전화하세요')}</p></div></div>
+      <div><p class="text-base font-bold text-amber-900 leading-snug">${L('반응이 없으면 119는 내 폰으로 먼저')}</p><p class="text-xs text-amber-700 leading-snug mt-0.5">${L('스피커를 켜고 상담원 말대로 하세요. 이 화면은 AED와 스태프를 불러요')}</p></div></div>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
       <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-bold text-slate-500 flex items-center gap-1">${ic('location-dot','text-slate-400')} ${L('현재 위치')}</span><span class="text-xs font-semibold px-2 py-0.5 rounded ${pick?'text-amber-800 bg-amber-100':'text-emerald-700 bg-emerald-100/70'}">${tag}</span></div>
       ${pick?`<div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(z=>chip(zoneId===z,'pzone',z,locL(SHORT[z]))).join('')}</div>`:`<div class="text-2xl font-black text-slate-900 tracking-tight">${esc(locL(label))}</div>`}
       ${stand?`<div class="grid grid-cols-3 gap-2 mt-3">${['앞','중간','뒤'].map(x=>chip(p.pos===x,'ppos',x,L(x))).join('')}</div>`:''}</div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
-      <div class="text-sm font-bold text-slate-800 mb-1.5">${L('의식이 있나요?')}</div>
-      <div class="grid grid-cols-3 gap-2 mb-3.5">${['있음','없음','모르겠음'].map(v=>chip(p.c===v,'apick','c|'+v,L(v),v==='없음')).join('')}</div>
-      <div class="text-sm font-bold text-slate-800 mb-1.5">${L('다친 곳(외상)이 있나요?')}</div>
-      <div class="grid grid-cols-3 gap-2">${['있음','없음','모르겠음'].map(v=>chip(p.t===v,'apick','t|'+v,L(v))).join('')}</div></div>
-    <button class="w-full min-h-[64px] rounded-2xl bg-brand text-white text-xl font-black flex items-center justify-center gap-2 shadow-xl emergency-pulse active:scale-[0.98] transition-all disabled:opacity-40 disabled:shadow-none disabled:animate-none" data-act="send" ${zoneId&&p.c&&p.t&&!p.sending?'':'disabled'}>
-      ${ic(p.sending?'spinner':'bell',p.sending?'animate-spin':'')} ${p.sending?L('전송 중…'):L('신고 접수')}</button>
-    <p class="text-xs text-center ${zoneId&&p.c&&p.t?'text-slate-400':'text-amber-700 font-semibold'} -mt-2">${!zoneId?L('위치를 먼저 골라 주세요'):!(p.c&&p.t)?L('의식·외상을 고르면 접수할 수 있어요 (모르면 모르겠음)'):L('누르면 응급처치실과 구역 스태프에게 바로 전송됩니다')}</p>
+      <div class="text-sm font-bold text-slate-800 mb-1.5">${L('어깨를 두드려 보세요. 반응이 있나요?')}</div>
+      <div class="grid grid-cols-3 gap-2">${['있음','없음','모르겠음'].map(v=>chip(p.c===v,'apick','c|'+v,L(v),v==='없음')).join('')}</div></div>
+    <button class="w-full min-h-[64px] rounded-2xl bg-brand text-white text-xl font-black flex items-center justify-center gap-2 shadow-xl emergency-pulse active:scale-[0.98] transition-all disabled:opacity-40 disabled:shadow-none disabled:animate-none" data-act="send" ${zoneId&&p.c&&!p.sending?'':'disabled'}>
+      ${ic(p.sending?'spinner':'bell',p.sending?'animate-spin':'')} ${p.sending?L('전송 중…'):L('AED·스태프 부르기')}</button>
+    <p class="text-xs text-center ${zoneId&&p.c?'text-slate-400':'text-amber-700 font-semibold'} -mt-2">${!zoneId?L('위치를 먼저 골라 주세요'):!p.c?L('반응 여부를 고르면 부를 수 있어요 (모르면 모르겠음)'):L('누르면 응급처치실(AED)과 구역 스태프에게 바로 갑니다')}</p>
     <div><p class="text-xs text-slate-400 text-center">${L('접수 후 10초 안에는 취소할 수 있어요.')}</p>${footL()}</div>
   </div></div>`;
 },
@@ -466,13 +428,13 @@ A4(p){
   if((p.closed||Date.now()-r.createdAt>10000)&&r.status!=='cancelled') return `<div class="${COL}">${lhdr(L('응급 신고'),pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
     ${langBar()}<div class="flex-1 p-6 flex flex-col items-center justify-center text-center gap-4 safe-b">
       <div class="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600 flex items-center justify-center text-3xl">${ic('check')}</div>
-      ${r.consciousness==='없음'&&isOpen(r)?`<div class="w-full bg-red-50/90 border-2 border-red-200 rounded-2xl p-4"><h2 class="text-lg font-black text-brand leading-snug">${L('지금 119에 전화하고<br>가슴압박을 하세요')}</h2></div>`:''}
+      ${noResp(r)&&isOpen(r)?`<div class="w-full bg-red-50/90 border-2 border-red-200 rounded-2xl p-4"><h2 class="text-lg font-black text-brand leading-snug">${L('지금 119에 전화하고<br>가슴압박을 하세요')}</h2></div>`:''}
       <h1 class="text-2xl font-extrabold text-slate-900 leading-snug">${L('신고가 전달됐어요')}</h1>
       <p class="text-base text-slate-600 leading-relaxed">${L('스태프가 가고 있어요.<br>환자 곁에서 자리를 지켜 주세요.')}</p>
       <button class="mt-2 w-full max-w-xs min-h-[52px] rounded-2xl bg-slate-900 text-white font-bold" data-act="closeTab">${ic('xmark')} ${L('화면 닫기')}</button>
-      <p class="text-xs text-slate-400 mt-2">${L('상태가 나빠지면(의식·호흡이 없으면) 바로 119에 전화하세요.')}</p>${footL()}</div></div>`;
+      <p class="text-xs text-slate-400 mt-2">${L('반응이 없어지면 바로 내 폰으로 119에 전화하세요.')}</p>${footL()}</div></div>`;
   const prog={received:L('스태프에게 알림이 갔어요'),dispatched:L('스태프가 출동했어요'),verified:L('스태프가 도착했어요'),closed:L('인계가 끝났어요'),cancelled:L('신고를 취소했어요')}[r.status];
-  const open=isOpen(r), cancelled=r.status==='cancelled', urgent=r.consciousness==='없음'&&open;
+  const open=isOpen(r), cancelled=r.status==='cancelled', urgent=noResp(r)&&open;
   return `<div class="${COL}">${lhdr(L('응급 신고'),cancelled?pill(L('취소됨'),'text-slate-600 bg-slate-100'):urgent?pill(L('최우선 응급'),'font-bold text-white bg-brand'):pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
   ${langBar()}<div class="flex-1 p-5 flex flex-col justify-between gap-5 safe-b"><div class="flex flex-col gap-4">
     ${urgent?`<div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-4 text-center"><h2 class="text-lg font-black text-brand leading-snug">${L('지금 119에 전화하고<br>가슴압박을 하세요')}</h2>
@@ -495,13 +457,13 @@ A5(p){
     <div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">${ic('heart-pulse')}</div>
       <h1 class="text-2xl font-black text-brand leading-snug tracking-tight">${L('지금 119에 전화하고<br>가슴압박을 하세요')}</h1>
-      <p class="text-sm text-slate-600 mt-2 leading-relaxed">${L('반응이 없고 숨을 안 쉬거나 헐떡이면 바로 가슴압박을 하세요')}</p></div>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed">${L('스피커를 켜고 119 상담원 말대로 가슴압박을 하세요')}</p></div>
     <button class="${BTN_RED} text-lg font-extrabold" data-act="call119r">${ic('phone')} ${L('119 전화하기')}</button>
     <p class="text-xs text-slate-400 text-center -mt-2">${L('시연에서는 전화가 걸리지 않아요.')}</p>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm text-slate-700">
-      <p class="flex gap-2.5"><b class="text-brand">1</b><span>${L('119에 전화하기')}</span></p>
-      <p class="flex gap-2.5"><b class="text-brand">2</b><span>${L('가슴 한가운데를 세게, 빠르게 누르기')}</span></p>
-      <p class="flex gap-2.5"><b class="text-brand">3</b><span>${L('주변에 알리기: "도와주세요! 119 통화 중입니다"')}</span></p></div>
+      <p class="flex gap-2.5"><b class="text-brand">1</b><span>${L('내 폰으로 119에 전화하고 스피커 켜기')}</span></p>
+      <p class="flex gap-2.5"><b class="text-brand">2</b><span>${L('상담원 말대로 가슴 한가운데를 세게, 빠르게 누르기')}</span></p>
+      <p class="flex gap-2.5"><b class="text-brand">3</b><span>${L('AED와 스태프는 이미 오고 있어요')}</span></p></div>
     <div class="p-4 bg-slate-900 text-white rounded-2xl flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shrink-0">${ic('bolt')}</div>
       <div class="min-w-0"><p class="text-sm font-bold leading-tight">${prog}</p><p class="text-xs text-slate-400 mt-0.5">${L('위치')}: ${esc(locL(r.locationLabel))}</p></div></div>
@@ -516,7 +478,7 @@ S1(){
     return `<div class="bg-slate-800/90 ${u?'border-2 border-red-500/70':'border border-slate-700'} rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">${badge(r)}<span class="text-xs text-slate-400 font-semibold tabular-nums">응급 접수 <span data-since="${r.createdAt}">${fmt(Date.now()-r.createdAt)}</span> 경과</span></div>
       <div class="text-lg font-black text-white leading-tight">응급 신고 · ${esc(r.locationLabel)}</div>
-      <div class="flex flex-wrap items-center gap-2">${stChip('의식',r.consciousness)}${stChip('외상',r.trauma)}<span class="text-xs text-slate-400">${src(r)} · ${STATUS[r.status]}</span></div>
+      <div class="flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}<span class="text-xs text-slate-400">${src(r)} · ${STATUS[r.status]}</span></div>
       <button class="w-full min-h-[52px] rounded-xl font-bold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-all ${u?'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg':'bg-amber-400 text-slate-900'}" data-act="dispatch" data-arg="${r.id}">${ic('person-running')} ${r.status==='received'?'출동':'출동 화면 열기'}</button></div>`; };
   const right=list.length?`<span class="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-md tracking-wider ${urgentN?'bg-red-600 text-white':'bg-amber-400 text-slate-900'}">${urgentN?'긴급 '+urgentN:'확인 필요 '+list.length}건</span>`:'<span class="text-xs font-semibold text-slate-400">대기 중</span>';
   return `<div class="${COL}">${dhdr('STAFF 알림',right,list.length?(urgentN?'bg-red-500':'bg-amber-400'):'')}
@@ -530,33 +492,31 @@ S2(p){
   const r=S.reports[p.id]; if(!r||!isOpen(r)){ dset('active',null); return SCREENS.S1(); }
   const b=r.bandId?getBand(r.bandId):null, reg=b&&b.registered;
   const urgent=r.consciousness==='없음';
-  const guide=reg&&r.consciousness==='있음'?b.conditions.filter(c=>GUIDE[c]):[];
   const sent=r.sms119At?`<span class="text-xs font-semibold text-emerald-300">· 보냄(시연) ${clock(r.sms119At)}</span>`:'';
   const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
   return `<div class="${COL}">${dhdr('STAFF 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <button class="self-start text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5" data-act="toS1">${ic('arrow-left')} 알림 목록</button>
     ${urgent?`<div class="bg-gradient-to-r from-red-600 to-red-700 rounded-2xl p-4 shadow-lg border border-red-500 flex items-center gap-2.5 font-black text-base text-white">${ic('person-running','text-xl')}<span>환자 곁으로 → 바로 가슴압박 (AED는 응급처치실에서 출동)</span></div>`
-      :`<div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-bold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">의식 저하 대비 장비 휴대</span></div>`}
-    ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-3.5 flex items-center gap-2 font-bold text-blue-300">${ic('phone')} 신고자 119 통화 중 · ${clock(r.reporter119At)} → 119 문자 생략 가능</div>`:''}
+      :`<div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-bold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">AED·구급상자 함께 출동</span></div>`}
+    ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-3.5 flex items-center gap-2 font-bold text-blue-300">${ic('phone')} 신고자 119 통화 중 · ${clock(r.reporter119At)}</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-3.5"><p class="font-bold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#b00d27] text-white font-bold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
     ${r.trauma==='있음'?`<div class="bg-amber-500/15 border border-amber-500/50 rounded-2xl p-3.5 flex items-center gap-2 font-bold text-amber-300">${ic('bandage')} 외상 있음 · 응급처치실이 구급상자 챙겨 옴</div>`:''}
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
       <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${r.createdAt}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}</div>
       <div class="text-xl font-black text-white leading-tight">응급 신고 · ${esc(r.locationLabel)}</div>
       <div class="mt-3 rounded-xl bg-slate-900/70 border border-slate-700 p-2">${venueMap([r],true)}</div>
-      <div class="mt-3 pt-3 border-t border-slate-700/80 flex flex-wrap items-center gap-2">${stChip('의식',r.consciousness)}${stChip('외상',r.trauma)}</div></div>
+      <div class="mt-3 pt-3 border-t border-slate-700/80 flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}</div></div>
     ${regCard(b,{urgent,help:true,extra:ok})}
-    ${guide.map(c=>`<div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4"><div class="text-sm font-bold text-amber-300 flex items-center gap-1.5 mb-1">${ic('circle-info')} ${esc(GUIDE[c][0])}</div>
+    ${[].map(c=>`<div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4"><div class="text-sm font-bold text-amber-300 flex items-center gap-1.5 mb-1">${ic('circle-info')} ${esc(GUIDE[c][0])}</div>
       ${GUIDE[c].slice(1).map(x=>x.startsWith('*')?`<p class="text-xs text-amber-400/90 mt-2 font-medium">${esc(x)}</p>`:`<p class="text-sm text-slate-200 leading-relaxed">${esc(x)}</p>`).join('')}</div>`).join('')}
-    ${urgent?`<button class="w-full min-h-[52px] bg-red-500/20 border-2 border-red-500/70 rounded-2xl text-red-300 font-black text-base flex flex-wrap items-center justify-center gap-x-2" data-act="sms">${ic('comment-sms')} 119 문자 창 열기 ${sent}</button>`
-      :`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-sm font-semibold border border-slate-700 flex flex-wrap items-center justify-center gap-x-1.5" data-act="sms">${ic('comment-dots')} 119 문자 (필요 시) ${sent}</button>`}
+    ${`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-sm font-semibold border border-slate-700 flex flex-wrap items-center justify-center gap-x-1.5" data-act="sms">${ic('comment-dots')} 119 문자 (시끄러워 통화가 어려울 때) ${sent}</button>`}
     <div class="${r.verifyResult?'bg-emerald-500/15 border-2 border-emerald-500/70':'bg-emerald-600/10 border-2 border-dashed border-emerald-500/60'} rounded-2xl p-4 flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">${ic(r.verifyResult?'circle-check':'id-badge')}</div>
       <div class="min-w-0"><p class="font-bold text-white">${r.verifyResult?'도착·확인됨 '+clock(r.verifiedAt):'도착 후 환자 팔찌 찍어 확인'}</p>${r.verifyResult?'':'<p class="text-xs text-slate-400 mt-0.5">아래 버튼을 누르고 환자 팔찌의 QR을 비추세요.</p>'}</div></div>
     <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2" data-act="scan">${ic('camera')} ${r.verifyResult?'다른 팔찌 다시 찍기':'환자 팔찌 QR 찍기'}</button>
-    <button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'증상별 대처 카드 접기':'증상별 대처 카드 보기'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
+    <button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'보이는 모습별 간단 도움 접기':'보이는 모습별 간단 도움 보기'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
     ${p.card?`<div class="rounded-2xl border border-slate-700 overflow-hidden">
-      ${cardRows(r,b).map(([s,t,on])=>`<div class="grid grid-cols-[88px_1fr] gap-3 px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}">
+      ${cardRows(r).map(([s,t,on])=>`<div class="grid grid-cols-[88px_1fr] gap-3 px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}">
         <b class="text-sm ${on?'text-red-300':'text-slate-200'}">${s}${on?'<br><span class="inline-block mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white">이 신고</span>':''}</b><span class="text-sm ${on?'font-bold text-white':'text-slate-300'}">${esc(t)}</span></div>`).join('')}
       <div class="bg-red-600 text-white px-3.5 py-3 font-bold text-sm">${HOSP}</div></div>`:''}
     <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40" data-act="close">${ic('handshake')} 인계 완료</button>
@@ -572,14 +532,14 @@ S3(p){
     <button class="w-full min-h-[52px] bg-slate-800 border border-slate-700 rounded-xl font-bold text-white" data-act="toS1">알림 화면으로</button>${foot}</div></div>`;
   const r=S.reports[p.id]; if(!r) return SCREENS.S1();
   const b=getBand(r.bandId);
-  const msg=p.result==='일치'?'신고된 사람이 맞습니다':(p.wasPlace?'이 팔찌의 등록 정보를 연결했습니다':'신고된 팔찌와 다릅니다.<br>이 팔찌의 등록 정보로 바꿨습니다');
+  const msg=p.result==='일치'?'신고된 사람이 맞습니다':(p.wasPlace?'이 팔찌를 신고에 연결했습니다':'신고된 팔찌와 다릅니다.<br>이 팔찌로 바꿨습니다');
   return `<div class="${COL}">${dhdr('STAFF 팔찌 확인',`<span class="shrink-0 text-xs font-black px-2.5 py-0.5 rounded-md bg-emerald-400 text-slate-950">팔찌 #${esc(r.bandId)}</span>`,'bg-emerald-400')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic(p.result==='일치'?'circle-check':'arrows-rotate')}</div>
       <div class="text-xl font-black text-white leading-snug">${msg}</div>
       <p class="text-xs text-emerald-300 mt-2">팔찌 QR 인식 완료 · ${esc(r.locationLabel)}</p></div>
-    ${regCard(b,{urgent:r.consciousness==='없음',none:'등록 정보 없음 (미등록 팔찌)'})}
+    ${regCard(b,{urgent:r.consciousness==='없음',none:'좌석 미등록 팔찌'})}
     <button class="${BTN_RED}" data-act="toS2" data-arg="${r.id}">${ic('arrow-left')} 출동 화면으로</button>${foot}
   </div></div>`;
 },
@@ -595,7 +555,7 @@ S4(p){ // 인계 완료 기록
       <div class="text-xl font-black text-white">${esc(r.outcome||'인계')} 완료</div>
       <p class="text-sm text-emerald-300 mt-1">신고부터 인계까지 <b class="tabular-nums">${fmt(end-r.createdAt)}</b></p></div>
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-4 py-1">
-      ${line('위치',esc(r.locationLabel))}${line('접수',clock(r.createdAt))}${line('팔찌 확인',r.verifiedAt?clock(r.verifiedAt)+' · '+fmt(r.verifiedAt-r.createdAt)+' 걸림':'확인 안 함')}${line('119 문자',r.sms119At?clock(r.sms119At)+' (시연)':'보내지 않음')}${line('인계',clock(end))}${line('등록 정보',b&&b.registered?'있음 (인계 후 24시간 안 파기)':'없음')}</div>
+      ${line('위치',esc(r.locationLabel))}${line('접수',clock(r.createdAt))}${line('팔찌 확인',r.verifiedAt?clock(r.verifiedAt)+' · '+fmt(r.verifiedAt-r.createdAt)+' 걸림':'확인 안 함')}${line('119 문자',r.sms119At?clock(r.sms119At)+' (시연)':'보내지 않음')}${line('인계',clock(end))}${line('좌석 등록',b&&b.registered&&b.zoneId?'있음 (공연 후 24시간 안 삭제)':'없음')}</div>
     <p class="text-xs text-slate-400 text-center">이 기록은 응급처치실 모니터에도 '종료'로 남아요.</p>
     <button class="w-full min-h-[56px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2" data-act="toS1">${ic('bell')} 알림 화면으로 (다음 신고 대기)</button>${foot}
   </div></div>`;
@@ -609,18 +569,18 @@ M1(){
     return `<tr class="${isOpen(r)?(now-r.createdAt<6000?'new':''):'done'}">
       <td class="${TD} tabular-nums text-slate-300">${clock(r.createdAt)}</td>
       <td class="${TD}"><b class="text-white">${esc(r.locationLabel)}</b><div class="text-xs text-slate-400 mt-0.5">${src(r)}</div></td>
-      <td class="${TD}"><div class="flex flex-col items-start gap-1">${stChip('의식',r.consciousness)}${stChip('외상',r.trauma)}</div></td>
-      <td class="${TD}">${b&&b.registered?'<b class="text-white">'+esc(b.name||'—')+'</b><div class="text-sm text-amber-300 mt-0.5">'+esc(b.conditions.join(', ')||'지병 입력 안 함')+'</div>'+(medsText(b)?'<div class="text-sm text-rose-300">'+ic('capsules')+' 약: '+esc(medsText(b))+'</div>':''):'<span class="text-sm text-slate-400">등록 정보 없음</span>'}</td>
+      <td class="${TD}"><div class="flex flex-col items-start gap-1">${stChip('반응',r.consciousness)}</div></td>
+      <td class="${TD}">${b&&b.registered&&b.zoneId?'<span class="text-sm text-slate-200">'+esc(seatLabel(b))+'</span>':'<span class="text-sm text-slate-400">미등록</span>'}</td>
       <td class="${TD}"><div class="flex flex-wrap items-center gap-1.5">${badge(r)}<b class="text-white">${STATUS[r.status]}</b></div>${r.sms119At?'<span class="inline-block mt-1.5 text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">119 문자(시연)</span>':''}</td>
       <td class="${TD} tabular-nums font-bold text-white" data-since="${r.createdAt}" data-stop="${end||''}">${fmt((end||now)-r.createdAt)}</td></tr>`; };
   return `<div class="min-h-[100dvh] max-w-6xl mx-auto flex flex-col">${dhdr('응급처치실 모니터','<span class="shrink-0 text-xs font-semibold text-slate-400">스태프·의료팀 화면</span>',n?'bg-red-500':'')}
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
     <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-extrabold text-white">진행 중</h1><span class="text-4xl font-black tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
     <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-white">${ic('location-dot','text-red-400')} 신고 위치</b>
-      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>의식 없음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
+      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
       ${venueMap(all.filter(isOpen))}</div>
     ${all.length?`<div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-800/60"><table class="w-full min-w-[680px] border-collapse text-base">
-      <thead><tr>${['접수','위치','의식·외상','등록 정보','상태','경과'].map(h=>`<th class="text-left text-xs font-semibold text-slate-400 px-3 py-2.5 border-b border-slate-700 bg-slate-900/60">${h}</th>`).join('')}</tr></thead>
+      <thead><tr>${['접수','위치','반응','좌석 등록','상태','경과'].map(h=>`<th class="text-left text-xs font-semibold text-slate-400 px-3 py-2.5 border-b border-slate-700 bg-slate-900/60">${h}</th>`).join('')}</tr></thead>
       <tbody>${all.map(row).join('')}</tbody></table></div>`
     :'<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 text-center"><div class="text-xl font-black text-white">신고 없음</div><p class="text-sm text-slate-400 mt-1">관객이 팔찌 QR로 신고하면 여기에 바로 뜹니다.</p></div>'}
     <div class="flex flex-wrap justify-center gap-3">${resetBtn('dark')}<button class="text-sm text-slate-400 underline underline-offset-4 py-2 px-4" data-act="toHome">QR 화면으로 돌아가기</button></div>${foot}
@@ -632,7 +592,7 @@ RESET(p){ return `<div class="${COL}">${lhdr('발표자',pill('초기화','text-
   <div class="flex-1 p-6 flex flex-col gap-5 safe-b">
     <div class="text-center mt-4"><div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-200 text-brand mx-auto flex items-center justify-center text-2xl mb-3">${ic('rotate-left')}</div>
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">시연 데이터를 처음 상태로 되돌립니다</h1>
-      <p class="text-sm text-slate-600 mt-2 leading-relaxed">신고를 모두 지우고, 팔찌 0001·0003은 미등록, 0002는 예시 등록 상태로 돌립니다. 이 기기의 스태프 기억도 지웁니다.</p></div>
+      <p class="text-sm text-slate-600 mt-2 leading-relaxed">신고를 모두 지우고, 팔찌 0001·0003은 미등록, 0002는 좌석 등록 예시로 돌립니다. 이 기기의 스태프 기억도 지웁니다.</p></div>
     <button class="${BTN_RED}" data-act="reset">${p.confirm?'한 번 더 누르면 초기화돼요':'초기화'}</button>${foot}
   </div></div>`; }
 };
@@ -713,7 +673,7 @@ function codeModal(b){ // 불러오기 코드 문자 (시연: 실제로 보내�
 function smsModal(r){
   if(!r) return '';
   const b=r.bandId?getBand(r.bandId):null, reg=b&&b.registered;
-  const body=`[응급] STARLIGHT 공연장 ${r.locationLabel}\n주소: OO시 OO로 00 / 가까운 건물: OO역\n의식 ${r.consciousness||'모름'} · 외상 ${r.trauma||'모름'}\n지병: ${reg?(b.conditions.join(', ')||'입력 안 함'):'등록 없음'}\n${reg&&medsText(b)?'소지 약: '+medsText(b)+'\n':''}비상 연락처: ${reg&&b.phone?b.phone:'등록 없음'}`;
+  const body=`[응급] STARLIGHT 공연장 ${r.locationLabel}\n주소: OO시 OO로 00 / 가까운 건물: OO역\n반응 ${r.consciousness||'모름'}\n한 처치: 가슴압박 중, AED 출동 중`;
   return `<div class="fixed inset-0 z-20 bg-black/60 backdrop-blur-[2px] flex items-end" role="dialog" aria-modal="true" aria-label="119 문자 신고">
   <div class="w-full max-w-[480px] mx-auto bg-white text-slate-900 rounded-t-[32px] p-5 shadow-2xl max-h-[92dvh] overflow-y-auto safe-b">
     <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
@@ -723,7 +683,7 @@ function smsModal(r){
     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3">
       <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-bold text-slate-700 flex items-center gap-1">${ic('envelope-open-text','text-slate-400')} 신고 메시지 본문</span><span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">자동 입력됨</span></div>
       <pre class="whitespace-pre-wrap break-words text-sm text-slate-800 leading-relaxed bg-white p-3 rounded-lg border border-slate-200 select-all m-0" style="font-family:inherit">${esc(body)}</pre>
-      ${r.consciousness==='없음'?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-[10px]')} 의식 없음 신고 시 자동으로 열립니다 (신고자가 119 통화 중이면 생략)</p>`:''}</div>
+      ${r.consciousness==='없음'?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-[10px]')} 통화가 우선이에요. 시끄러워 통화가 어려울 때만 쓰세요</p>`:''}</div>
     <div class="space-y-2">${r.sms119At?`<div class="w-full min-h-[52px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 px-3 text-center">${ic('circle-check')} 시연용: 실제로 보내지 않았습니다 · ${clock(r.sms119At)}</div>`
       :`<button class="w-full min-h-[52px] bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-base rounded-xl shadow-md flex items-center justify-center gap-1.5" data-act="sendSms">${ic('paper-plane','text-sm')} 보내기</button>`}
       <button class="w-full min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl" data-act="closeSms">닫기</button></div>
@@ -782,7 +742,7 @@ async function staffVerify(bandId){
 const ACT = {
   login(){ const v=($('login-code')||{}).value||''; if(v.trim()!==LOGIN_CODE){ toast('근무 코드가 맞지 않아요'); return; } dset('auth',Date.now()); known=null; render(); },
   logout(){ dset('auth',null); dset('active',null); render(); toast('근무를 종료했어요. 권한이 해제됐어요'); },
-  startReg(){ const b=getBand(V.p.band); go('A2',{band:V.p.band,f:{name:b.name||'',...splitPhone(b.phone),zoneId:b.zoneId,seatDetail:b.seatDetail||'',conditions:(b.conditions||[]).slice(),medsText:b.medsText||'',medsWhere:b.medsWhere||'',consent:!!b.consent}}); },
+  startReg(){ const b=getBand(V.p.band); go('A2',{band:V.p.band,f:{zoneId:b.zoneId,seatDetail:b.seatDetail||''}}); },
   backA1(){ go('A1',{band:V.p.band}); },
   recallOpen(){ V.p.recall=true; render(); const i=$('recall'); i&&i.focus(); },
   recall(){ if(Date.now()<rcLock) return toast(L('여러 번 틀려서 1분 동안 입력할 수 없어요')); const code=recallCode($('recall').value);
@@ -794,15 +754,12 @@ const ACT = {
   async keep(){ await saveBand(V.p.band,{keepConsent:true,recallCode:newCode()}); render(); },
   call119(){ toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
   async call119r(){ const r=S.reports[V.p.id]; if(r&&!r.reporter119At) await patch(r.id,{reporter119At:Date.now()}); toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
-  editReg(){ const b=getBand(V.p.band); go('A2',{band:V.p.band,f:{name:b.name||'',...splitPhone(b.phone),zoneId:b.zoneId,seatDetail:b.seatDetail||'',conditions:(b.conditions||[]).slice(),medsText:b.medsText||'',medsWhere:b.medsWhere||'',consent:!!b.consent,keep:!!b.keepConsent,minor:!!b.minor,guardian:!!b.guardian}}); },
+  editReg(){ const b=getBand(V.p.band); go('A2',{band:V.p.band,f:{zoneId:b.zoneId,seatDetail:b.seatDetail||''}}); },
   toReport(){ openReportFor({band:V.p.band,fromA1:true}); },
   fzone(z){ V.p.f.zoneId=z; render(); },
   fcond(c){ const a=V.p.f.conditions, i=a.indexOf(c); i<0?a.push(c):a.splice(i,1); render(); },
-  async save(){ const F=V.p.f, mt=F.medsText.trim();
-    if(F.minor&&!F.guardian) return toast(L('만 14세 미만은 보호자 동의가 있어야 등록돼요'));
-    if((F.conditions.length||mt)&&!F.consent) return toast(L('지병·가지고 있는 약을 저장하려면 동의가 필요해요'));
-    await saveBand(V.p.band,{registered:true,name:F.name.trim(),phone:joinPhone(F.cc||defCC(),F.phone),zoneId:F.zoneId||null,seatDetail:F.zoneId&&!ZONES[F.zoneId].stand?F.seatDetail.trim():'',conditions:F.consent?F.conditions:[],medsText:F.consent?mt:'',medsWhere:F.consent&&mt?F.medsWhere.trim():'',consent:F.consent,minor:!!F.minor,guardian:!!(F.minor&&F.guardian),registeredAt:Date.now(),
-      ...(F.keep?{keepConsent:true,recallCode:getBand(V.p.band).recallCode||newCode()}:{})});
+  async save(){ const F=V.p.f;
+    await saveBand(V.p.band,{registered:true,zoneId:F.zoneId||null,seatDetail:F.zoneId&&!ZONES[F.zoneId].stand?(F.seatDetail||'').trim():'',registeredAt:Date.now()});
     go('A2',{band:V.p.band,done:true}); },
   pzone(z){ V.p.zone=z; V.p.pos=null; render(); },
   ppos(x){ V.p.pos=V.p.pos===x?null:x; render(); },
@@ -811,10 +768,10 @@ const ACT = {
     const zoneId=p.place||(b&&b.registered&&b.zoneId)||p.zone; if(!zoneId) return;
     const base=p.place?ZONES[zoneId].name:(b&&b.registered&&b.zoneId?seatLabel(b):ZONES[zoneId].name);
     const r={id:'r'+Date.now()+Math.random().toString(36).slice(2,6),createdAt:Date.now(),source:p.place?'place':'band',bandId:p.place?null:p.band,
-      originalBandId:null,placeId:p.place||null,zoneId,locationLabel:base+(p.pos?' ('+p.pos+')':''),consciousness:p.c,trauma:p.t,status:'received',
+      originalBandId:null,placeId:p.place||null,zoneId,locationLabel:base+(p.pos?' ('+p.pos+')':''),consciousness:p.c,trauma:null,status:'received',
       acceptedAt:null,verifiedAt:null,closedAt:null,cancelledAt:null,verifyResult:null,sms119At:null,outcome:null};
     p.sending=true; render();
-    try{ await addReport(r); go(r.consciousness==='없음'?'A5':'A4',{id:r.id}); }catch(e){ p.sending=false; render(); } },
+    try{ await addReport(r); go(noResp(r)?'A5':'A4',{id:r.id}); }catch(e){ p.sending=false; render(); } },
   closeTab(){ closeTo('신고가 전달됐어요.<br>이제 브라우저 탭을 닫아 주세요.'); },
   closeReg(){ closeTo('등록이 끝났어요.<br>응급 상황이 생기면 팔찌 QR을 다시 찍으세요.'); },
   codeSms(){ V.p.codeSms=true; render(); },
