@@ -228,6 +228,11 @@ async function init(){
   }
 }
 async function write(fn){ for(let i=0;i<3;i++){ try{ return await fn(); }catch(e){ if(i===2){ toast('전송 실패 — 다시 눌러 주세요'); throw e; } await new Promise(r=>setTimeout(r,400)); } } }
+// 한 좌석 = 팔찌 하나: 같은 지정석이 정해져 있던 다른 팔찌(분실한 옛 팔찌)는 좌석을 지운다
+async function releaseSeat(keep,zoneId,seat){ if(!zoneId||!seat||ZONES[zoneId].stand) return [];
+  const out=[]; for(const id of BANDS){ if(id===keep) continue; const o=getBand(id);
+    if(o.registered&&o.zoneId===zoneId&&(o.seatDetail||'').trim()===seat){ await saveBand(id,{registered:false,zoneId:null,seatDetail:'',via:''}); out.push(id); } }
+  return out; }
 async function saveBand(id,b){
   const full=Object.assign(getBand(id),b);
   if(!DB){ const st=localLoad(); st.bands[id]=full; localSave(st); return localApply(); }
@@ -362,6 +367,7 @@ D1(p){
       ${seat?`<input type="text" id="d-seat" placeholder="예: B구역 5열 12번" value="${esc(p.seat||'B구역 5열 12번')}" class="${INP} mt-2">`:''}</div>
     <button class="${BTN_RED}" data-act="dlink">${ic('link')} 좌석 정하기</button>
     <div class="rounded-2xl border border-slate-200 p-4"><p class="text-sm font-bold text-slate-700 mb-1">팔찌별 좌석</p><ul>${linked}</ul></div>
+    <p class="text-xs text-slate-500 text-center">분실 재발급도 여기서 해요. 같은 좌석이던 옛 팔찌는 좌석이 자동으로 지워져요(한 좌석 = 팔찌 하나).</p>
     <p class="text-xs text-slate-400 text-center">시연용 화면입니다. 실제로는 공연 전에 한꺼번에 정하고 팔찌에 인쇄해요.</p>${foot}
   </div></div>`;
 },
@@ -788,7 +794,9 @@ const ACT = {
   fcond(c){ const a=V.p.f.conditions, i=a.indexOf(c); i<0?a.push(c):a.splice(i,1); render(); },
   fage(){ V.p.f.age14=!V.p.f.age14; render(); },
   async save(){ const F=V.p.f; if(!F.age14){ toast(L('만 14세 이상인지 체크해 주세요. 미만이면 등록 없이 호출만 하면 돼요')); return; }
-    await saveBand(V.p.band,{registered:true,zoneId:F.zoneId||null,seatDetail:F.zoneId&&!ZONES[F.zoneId].stand?(F.seatDetail||'').trim():'',registeredAt:Date.now()});
+    const seatD=F.zoneId&&!ZONES[F.zoneId].stand?(F.seatDetail||'').trim():'';
+    await saveBand(V.p.band,{registered:true,zoneId:F.zoneId||null,seatDetail:seatD,registeredAt:Date.now()});
+    await releaseSeat(V.p.band,F.zoneId,seatD);
     go('A2',{band:V.p.band,done:true}); },
   pzone(z){ V.p.zone=z; V.p.pos=null; render(); },
   ppos(x){ V.p.pos=V.p.pos===x?null:x; render(); },
@@ -833,7 +841,8 @@ const ACT = {
   async dlink(){ const p=V.p, band=p.band||'0001', z=p.zone||'SEAT-2F', el=document.getElementById('d-seat');
     const seat=!ZONES[z].stand?((el&&el.value)||'').trim():'';
     await saveBand(band,{registered:true,zoneId:z,seatDetail:seat,via:'ticket',registeredAt:Date.now()});
-    const b=getBand(band); toast('팔찌 #'+band+' = '+seatLabel(b)); render(); },
+    const off=await releaseSeat(band,z,seat);
+    const b=getBand(band); toast('팔찌 #'+band+' = '+seatLabel(b)+(off.length?' · 옛 팔찌 #'+off.join(', #')+' 좌석 해제':'')); render(); },
   toStaff(){ location.hash='staff'; route(); },
   async copyStaff(){ const u=APP+'#staff'; try{ await navigator.clipboard.writeText(u); toast('스태프 링크를 복사했어요. 스태프 폰으로 보내 두세요'); }catch(e){ toast(u); } },
   toHome(){ dset('role',null); location.hash='home'; route(); },
