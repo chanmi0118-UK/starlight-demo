@@ -133,7 +133,7 @@ function locOf(r){
   return {zone:r.zoneId, blk:ok?m[1].toUpperCase():null, row:ok?+m[2]:0, seat:ok?+m[3]:0, pos:p&&p[1]};
 }
 function venueMap(reps, mini){
-  const hot=reps.map(r=>({...locOf(r),c:r.consciousness==='없음'?'#ef4444':'#f59e0b',lab:r.locationLabel})).filter(x=>x.zone), tags=[];
+  const hot=reps.map(r=>({...locOf(r),c:noResp(r)?'#ef4444':'#f59e0b',lab:r.locationLabel})).filter(x=>x.zone), tags=[];
   const seatXY=(z,b,row,s)=>{ const B=MAPB[z]; return [BLK[b]+14+(s-1)*((BW-28)/(SEATS-1)), B.y+22+(row-1)*((B.h-32)/((B.rows-1)||1))]; };
   const dot=(x,y,c,big)=>`<circle class="ring" cx="${x}" cy="${y}" r="${big?9:6}" fill="none" stroke="${c}" stroke-width="3"/><circle class="blink" cx="${x}" cy="${y}" r="${big?9:6}" fill="${c}"/>`;
   let s=`<rect x="300" y="10" width="400" height="40" rx="8" fill="#334155"/><text x="500" y="36" text-anchor="middle" fill="#cbd5e1" font-size="17" font-weight="700">무대</text>
@@ -252,14 +252,14 @@ async function resetAll(){
 // ===== 호출 도우미 =====
 const noResp = r => r.consciousness==='없음'||r.consciousness==='모르겠음'; // 반응 없음·모르겠음: 호출자에게 119·가슴압박 안내
 const isOpen = r => r.status!=='closed' && r.status!=='cancelled';
-const openReports = () => Object.values(S.reports).filter(isOpen).sort((a,b)=>b.createdAt-a.createdAt);
+const openReports = () => Object.values(S.reports).filter(isOpen).sort((a,b)=>(noResp(b)-noResp(a))||(b.createdAt-a.createdAt)); // 반응 없음·모르겠음 먼저
 const allReports = () => Object.values(S.reports).sort((a,b)=>(isOpen(b)-isOpen(a))||(b.createdAt-a.createdAt));
 function seatLabel(b){ if(!b.zoneId) return ''; const z=ZONES[b.zoneId]; return z.stand?z.name:(b.seatDetail?z.floor+' '+b.seatDetail:z.name); }
 function badge(r){
   const t=(s,c)=>`<span class="inline-block shrink-0 text-xs font-black px-2.5 py-0.5 rounded-md tracking-wider ${c}">${s}</span>`;
   if(r.status==='cancelled') return t('취소됨','bg-slate-700 text-slate-300');
   if(r.status==='closed') return t('종료','bg-emerald-500/20 text-emerald-300');
-  return r.consciousness==='없음' ? t('긴급','bg-red-600 text-white') : t('확인 필요','bg-amber-400 text-slate-900');
+  return noResp(r) ? t('긴급','bg-red-600 text-white') : t('확인 필요','bg-amber-400 text-slate-900');
 }
 
 // ===== 화면 상태 =====
@@ -303,7 +303,7 @@ function loginScreen(s){ const mon=s==='M1';
 // 밝은 화면 선택 버튼 (aria-pressed 유지)
 const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-bold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
 // 어두운 화면 상태 표시 (의식·외상)
-const stChip = (k,v) => { const c = k==='반응'&&v==='없음' ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-bold'
+const stChip = (k,v) => { const c = k==='반응'&&(v==='없음'||v==='모르겠음') ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-bold'
   : k==='반응'&&v==='있음' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
   : k==='외상'&&v==='있음' ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold' : 'bg-slate-700 text-slate-300 font-medium';
   return `<span class="inline-block px-2 py-0.5 rounded text-sm ${c}">${k}: ${esc(v||'모름')}</span>`; };
@@ -368,8 +368,8 @@ A1(p){ return `<div class="${COL}">${lhdr(L('응급 호출 팔찌 등록'),pill(
       </div>
     </div>
     <div class="w-full flex flex-col gap-2">
-      <button class="${BTN_RED}" data-act="startReg">${L('좌석 등록 시작')} ${ic('arrow-right','text-sm')}</button>
-      <button class="w-full min-h-[52px] py-3 rounded-2xl border-2 border-brand text-brand bg-white text-sm font-bold flex items-center justify-center gap-2" data-act="toReport">${ic('bell')} ${L('응급 호출하기 — 등록하지 않아도 호출은 똑같이 돼요')}</button>${footL()}
+      <button class="${BTN_RED}" data-act="toReport">${ic('bell')} ${L('응급 호출하기 — 등록하지 않아도 호출은 똑같이 돼요')}</button>
+      <button class="w-full min-h-[52px] py-3 rounded-2xl border-2 border-slate-300 text-slate-700 bg-white text-sm font-bold flex items-center justify-center gap-2" data-act="startReg">${L('좌석 등록 시작')} ${ic('arrow-right','text-sm')}</button>${footL()}
     </div>
   </div></div>`; },
 
@@ -444,7 +444,7 @@ A4(p){
   return `<div class="${COL}">${lhdr(L('응급 호출'),cancelled?pill(L('취소됨'),'text-slate-600 bg-slate-100'):urgent?pill(L('최우선 응급'),'font-bold text-white bg-brand'):pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
   ${langBar()}<div class="flex-1 p-5 flex flex-col justify-between gap-5 safe-b"><div class="flex flex-col gap-4">
     ${urgent?`<div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-4 text-center"><h2 class="text-lg font-black text-brand leading-snug">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h2>
-      <p class="text-sm text-slate-600 mt-1">${L('스태프가 AED를 가지고 가고 있어요')}</p><p class="text-xs text-slate-500 mt-1">${L('주변 관객에게 "여기 사람 쓰러졌어요!"라고 알려 도움을 받으세요.')}</p></div>`:''}
+      ${r.status!=='received'?`<p class="text-sm text-slate-600 mt-1">${L('스태프가 AED를 가지고 가고 있어요')}</p>`:''}<p class="text-xs text-slate-500 mt-1">${L('주변 관객에게 "여기 사람 쓰러졌어요!"라고 알려 도움을 받으세요.')}</p></div>`:''}
     <div class="text-center mt-1">
       <div class="w-16 h-16 rounded-full ${cancelled?'bg-slate-100 border-2 border-slate-300 text-slate-500':'bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600'} mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">${ic(cancelled?'xmark':'check')}</div>
       <h1 class="text-xl font-extrabold text-slate-900 leading-snug">${cancelled?L('호출을 취소했어요'):L('호출이 접수됐어요.<br>스태프가 가고 있어요')}</h1>
@@ -479,8 +479,8 @@ A5(p){
 
 // ---------- 스태프 ----------
 S1(){
-  const list=openReports(), urgentN=list.filter(r=>r.consciousness==='없음').length;
-  const card=r=>{ const u=r.consciousness==='없음';
+  const list=openReports(), urgentN=list.filter(noResp).length;
+  const card=r=>{ const u=noResp(r);
     return `<div class="bg-slate-800/90 ${u?'border-2 border-red-500/70':'border border-slate-700'} rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">${badge(r)}<span class="text-xs text-slate-400 font-semibold tabular-nums">응급 접수 <span data-since="${r.createdAt}">${fmt(Date.now()-r.createdAt)}</span> 경과</span></div>
       <div class="text-lg font-black text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>
@@ -498,7 +498,7 @@ S1(){
 S2(p){
   const r=S.reports[p.id]; if(!r||!isOpen(r)){ dset('active',null); return SCREENS.S1(); }
   const b=r.bandId?getBand(r.bandId):null, reg=b&&b.registered;
-  const urgent=r.consciousness==='없음';
+  const urgent=noResp(r);
   const sent=r.sms119At?`<span class="text-xs font-semibold text-emerald-300">· 보냄(시연) ${clock(r.sms119At)}</span>`:'';
   const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
   return `<div class="${COL}">${dhdr('STAFF 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
@@ -546,7 +546,7 @@ S3(p){
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic(p.result==='일치'?'circle-check':'arrows-rotate')}</div>
       <div class="text-xl font-black text-white leading-snug">${msg}</div>
       <p class="text-xs text-emerald-300 mt-2">팔찌 QR 인식 완료 · ${esc(r.locationLabel)}</p></div>
-    ${regCard(b,{urgent:r.consciousness==='없음',none:'좌석 미등록 팔찌'})}
+    ${regCard(b,{urgent:noResp(r),none:'좌석 미등록 팔찌'})}
     <button class="${BTN_RED}" data-act="toS2" data-arg="${r.id}">${ic('arrow-left')} 출동 화면으로</button>${foot}
   </div></div>`;
 },
@@ -584,7 +584,7 @@ M1(){
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
     <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-extrabold text-white">진행 중</h1><span class="text-4xl font-black tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
     <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-white">${ic('location-dot','text-red-400')} 호출 위치</b>
-      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
+      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음·모르겠음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
       ${venueMap(all.filter(isOpen))}</div>
     ${all.length?`<div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-800/60"><table class="w-full min-w-[680px] border-collapse text-base">
       <thead><tr>${['접수','위치','반응','좌석 등록','상태','경과'].map(h=>`<th class="text-left text-xs font-semibold text-slate-400 px-3 py-2.5 border-b border-slate-700 bg-slate-900/60">${h}</th>`).join('')}</tr></thead>
@@ -680,7 +680,7 @@ function codeModal(b){ // 불러오기 코드 문자 (시연: 실제로 보내�
 function smsModal(r){
   if(!r) return '';
   const b=r.bandId?getBand(r.bandId):null, reg=b&&b.registered;
-  const body=`[응급] STARLIGHT 공연장 ${r.locationLabel}\n주소: OO시 OO로 00 / 가까운 건물: OO역\n반응 ${r.consciousness||'모름'}\n한 처치: 가슴압박 중, AED 출동 중`;
+  const body=`[응급] STARLIGHT 공연장 ${r.locationLabel}\n주소: OO시 OO로 00 / 가까운 건물: OO역\n반응 ${r.consciousness||'모름'}\n한 처치: ${noResp(r)?'가슴압박 중, AED 출동 중':'곁에서 관찰 중, 스태프 출동 중'}`;
   return `<div class="fixed inset-0 z-20 bg-black/60 backdrop-blur-[2px] flex items-end" role="dialog" aria-modal="true" aria-label="119 문자 신고">
   <div class="w-full max-w-[480px] mx-auto bg-white text-slate-900 rounded-t-[32px] p-5 shadow-2xl max-h-[92dvh] overflow-y-auto safe-b">
     <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
@@ -690,7 +690,7 @@ function smsModal(r){
     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3">
       <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-bold text-slate-700 flex items-center gap-1">${ic('envelope-open-text','text-slate-400')} 호출 메시지 본문</span><span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">자동 입력됨</span></div>
       <pre class="whitespace-pre-wrap break-words text-sm text-slate-800 leading-relaxed bg-white p-3 rounded-lg border border-slate-200 select-all m-0" style="font-family:inherit">${esc(body)}</pre>
-      ${r.consciousness==='없음'?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-[10px]')} 통화가 우선이에요. 시끄러워 통화가 어려울 때만 쓰세요</p>`:''}</div>
+      ${noResp(r)?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-[10px]')} 통화가 우선이에요. 시끄러워 통화가 어려울 때만 쓰세요</p>`:''}</div>
     <div class="space-y-2">${r.sms119At?`<div class="w-full min-h-[52px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 px-3 text-center">${ic('circle-check')} 시연용: 실제로 보내지 않았습니다 · ${clock(r.sms119At)}</div>`
       :`<button class="w-full min-h-[52px] bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold text-base rounded-xl shadow-md flex items-center justify-center gap-1.5" data-act="sendSms">${ic('paper-plane','text-sm')} 보내기</button>`}
       <button class="w-full min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl" data-act="closeSms">닫기</button></div>
@@ -729,7 +729,7 @@ function onData(){
     else{ const fresh=ids.filter(id=>!known.has(id)); fresh.forEach(id=>known.add(id)); if(fresh.some(id=>isOpen(S.reports[id]))) ring(); }
     // 의식 없음 호출: 그 호출의 출동 화면에 있으면 119 문자 창을 한 번 자동으로 연다
     if(autoSms()) ring();
-    if(V.s==='S1'){ const opened=dget('urgentSeen',[]); const u=openReports().find(r=>r.consciousness==='없음'&&!opened.includes(r.id)); if(u){ opened.push(u.id); dset('urgentSeen',opened); ring(); } }
+    if(V.s==='S1'){ const opened=dget('urgentSeen',[]); const u=openReports().find(r=>noResp(r)&&!opened.includes(r.id)); if(u){ opened.push(u.id); dset('urgentSeen',opened); ring(); } }
   }
   if(LIVE.has(V.s)) render();
 }
@@ -795,7 +795,7 @@ const ACT = {
   apick(a){ const [f,v]=a.split('|'); V.p[f]=V.p[f]===v?null:v; render(); },
   async cancel(){ const r=S.reports[V.p.id]; if(!r||!['received','dispatched'].includes(r.status)||Date.now()-r.createdAt>10000) return; await patch(r.id,{status:'cancelled',cancelledAt:Date.now()}); },
   async pick(a){ const [f,v]=a.split('|'); const r=S.reports[V.p.id]; if(!r) return; const nv=r[f]===v?null:v;
-    await patch(r.id,{[f]:nv}); if(f==='consciousness'&&nv==='없음') go('A5',{id:r.id}); },
+    await patch(r.id,{[f]:nv}); if(f==='consciousness'&&(nv==='없음'||nv==='모르겠음')) go('A5',{id:r.id}); },
   backA4(){ go('A4',{id:V.p.id}); },
   async dispatch(id){ const r=S.reports[id]; dset('active',id); if(r.status==='received') await patch(id,{status:'dispatched',acceptedAt:Date.now()}); go('S2',{id}); },
   card(){ V.p.card=!V.p.card; render(); },
