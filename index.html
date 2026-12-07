@@ -282,7 +282,7 @@ function loginScreen(s){ const mon=s==='M1';
       <p class="text-sm text-slate-400 mt-2 leading-relaxed">호출 위치가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
     <input type="text" id="login-code" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="근무 코드" aria-label="근무 코드" onkeydown="if(event.key==='Enter')ACT.login()" class="w-full h-14 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-2xl tracking-[0.3em] placeholder:text-slate-500 placeholder:tracking-normal placeholder:text-base">
     <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#b00d27] text-white font-bold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
-    <p class="text-xs text-slate-500 text-center leading-relaxed">시연용 코드: <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b><br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
+    <p class="text-xs text-slate-500 text-center leading-relaxed">시연용 코드: 단기 스태프 <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b> · 팀장·정규 <b class="text-slate-300 tracking-widest">${LEAD_CODE}</b><br>(팀장·정규만 「보이는 모습별 간단 도움」이 보여요)<br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
   </div></div>`; }
 // 밝은 화면 선택 버튼 (aria-pressed 유지)
 const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-bold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
@@ -508,7 +508,7 @@ S2(p){
   const urgent=noResp(r);
   const sent=r.sms119At?`<span class="text-xs font-semibold text-emerald-300">· 보냄(시연) ${clock(r.sms119At)}</span>`:'';
   const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
-  return `<div class="${COL}">${dhdr('STAFF 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
+  return `<div class="${COL}">${dhdr(isLead()?'팀장·정규 출동 중':'단기 스태프 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <button class="self-start text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5" data-act="toS1">${ic('arrow-left')} 알림 목록</button>
     ${urgent?`<div class="bg-gradient-to-r from-red-600 to-red-700 rounded-2xl p-4 shadow-lg border border-red-500 flex items-center gap-2.5 font-black text-base text-white">${ic('person-running','text-xl')}<span>환자 곁으로 → 숨 안 쉬거나 헐떡이면 가슴압박 (AED는 응급처치실에서 출동)</span></div>`
@@ -527,12 +527,15 @@ S2(p){
       <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">${ic(r.verifyResult?'circle-check':'id-badge')}</div>
       <div class="min-w-0"><p class="font-bold text-white">${r.verifyResult?'도착·확인됨 '+clock(r.verifiedAt):'도착 후 환자 팔찌 찍어 확인'}</p>${r.verifyResult?'':'<p class="text-xs text-slate-400 mt-0.5">아래 버튼을 누르고 환자 팔찌의 QR을 비추세요.</p>'}</div></div>
     <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2" data-act="scan">${ic('camera')} ${r.verifyResult?'다른 팔찌 다시 찍기':'환자 팔찌 QR 찍기'}</button>
-    <button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'보이는 모습별 간단 도움 접기 (팀장·정규)':'보이는 모습별 간단 도움 보기 (팀장·정규)'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
+    ${isLead()?`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'보이는 모습별 간단 도움 접기 (팀장·정규)':'보이는 모습별 간단 도움 보기 (팀장·정규)'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
     ${p.card?`<div class="rounded-2xl border border-slate-700 overflow-hidden">
-      <div class="bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-amber-300 border-b border-slate-700">단기 스태프는 잘 모르겠으면 곁에 있고 응급처치실을 부르세요</div>
+      <div class="bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-amber-300 border-b border-slate-700">팀장·정규 스태프용 · 판단은 119와 응급처치실 의료 인력에게</div>
       ${cardRows(r).map(([s,t,on])=>`<div class="grid grid-cols-[88px_1fr] gap-3 px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}">
         <b class="text-sm ${on?'text-red-300':'text-slate-200'}">${s}${on?'<br><span class="inline-block mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white">이 호출</span>':''}</b><span class="text-sm ${on?'font-bold text-white':'text-slate-300'}">${esc(t)}</span></div>`).join('')}
-      <div class="bg-red-600 text-white px-3.5 py-3 font-bold text-sm">${HOSP}</div></div>`:''}
+      <div class="bg-red-600 text-white px-3.5 py-3 font-bold text-sm">${HOSP}</div></div>`:''}`:`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
+      <div class="text-sm font-black text-white mb-2.5">${ic('id-badge')} 단기 스태프는 이 순서만</div>
+      ${['그 자리로 가기','「119 불렀어요?」 묻기 (안 불렀으면 바로 119)','반응이 없고 숨을 안 쉬거나 헐떡이면 가슴압박','AED가 오면 받아 주고 패드 붙이기 돕기'].map((t,k)=>`<p class="text-sm text-slate-200 flex gap-2 mt-1.5"><b class="text-amber-300">${k+1}</b><span>${t}</span></p>`).join('')}
+      <p class="text-sm font-bold text-amber-300 mt-3">잘 모르겠으면 곁에 있고 응급처치실을 부르세요</p></div>`}
     <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40" data-act="close">${ic('handshake')} 인계 완료</button>
     <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3.5"><p class="text-xs text-slate-400 mb-2">QR이 안 열리면 팔찌 번호 입력</p>
       <div class="flex gap-2"><input type="text" id="bandno" inputmode="numeric" maxlength="4" placeholder="0001" aria-label="팔찌 번호" class="flex-1 min-w-0 h-12 px-4 rounded-xl border border-slate-600 bg-slate-900 text-white text-base font-semibold tabular-nums outline-none focus:border-emerald-500 placeholder:text-slate-500">
@@ -709,7 +712,9 @@ function ring(){
   document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
 }
 // 스태프·모니터 로그인 (시연용 코드). 한 번 넣으면 이 기기에서 근무 종료까지 유지. 한 화면 시연(?ns=)은 바로 들어감
-const LOGIN_CODE='0000';
+const LOGIN_CODE='0000'; // 단기 스태프
+const LEAD_CODE='1111'; // 구역 팀장·정규 스태프: 「보이는 모습별 간단 도움」까지 보임
+const isLead = () => !!NS || !!dget('lead',false);
 const needAuth = s => /^S\d$/.test(s)||s==='M1';
 const authed = () => !!NS || !!dget('auth',null);
 const isStaff = () => dget('role',null)==='staff' && authed();
@@ -741,8 +746,8 @@ async function staffVerify(bandId){
 
 // ===== 버튼 =====
 const ACT = {
-  login(){ const v=($('login-code')||{}).value||''; if(v.trim()!==LOGIN_CODE){ toast('근무 코드가 맞지 않아요'); return; } dset('auth',Date.now()); known=null; render(); },
-  logout(){ dset('auth',null); dset('active',null); render(); toast('근무를 종료했어요. 권한이 해제됐어요'); },
+  login(){ const v=(($('login-code')||{}).value||'').trim(); if(v!==LOGIN_CODE&&v!==LEAD_CODE){ toast('근무 코드가 맞지 않아요'); return; } dset('auth',Date.now()); dset('lead',v===LEAD_CODE); known=null; render(); toast(v===LEAD_CODE?'팀장·정규 스태프로 로그인했어요':'단기 스태프로 로그인했어요'); },
+  logout(){ dset('auth',null); dset('lead',null); dset('active',null); render(); toast('근무를 종료했어요. 권한이 해제됐어요'); },
   call119(){ toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
   async call119r(){ const r=S.reports[V.p.id]; if(r&&!r.reporter119At) await patch(r.id,{reporter119At:Date.now()}); toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
   toReport(){ openReportFor({band:V.p.band,fromA1:true}); },
@@ -795,7 +800,7 @@ const ACT = {
   toS1(){ go('S1'); },
   toS2(id){ go('S2',{id}); },
   async reset(){ if(!V.p.confirm){ V.p.confirm=true; const s=V.s; setTimeout(()=>{ if(V.s===s&&V.p.confirm){ V.p.confirm=false; render(); } },4000); return render(); }
-    toast('초기화 중…'); await resetAll(); [V.s==='M1'?'':'role','active','smsOpened','urgentSeen','auth'].forEach(k=>k&&dset(k,null)); known=null; V.p.confirm=false; render(); toast('처음 상태로 되돌렸어요'); }
+    toast('초기화 중…'); await resetAll(); [V.s==='M1'?'':'role','active','smsOpened','urgentSeen','auth','lead'].forEach(k=>k&&dset(k,null)); known=null; V.p.confirm=false; render(); toast('처음 상태로 되돌렸어요'); }
 };
 document.addEventListener('click',e=>{ const el=e.target.closest('[data-act]'); if(!el||el.disabled) return; const f=ACT[el.dataset.act]; if(f) f(el.dataset.arg,el); });
 document.addEventListener('input',e=>{ 
