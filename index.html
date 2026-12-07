@@ -314,7 +314,7 @@ HOME(p){
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
       <section>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">관객은 팔찌 QR을 찍으세요</h1>
-        <p class="text-slate-600 text-sm sm:text-base mt-1.5 mb-4 leading-relaxed">관객 폰 카메라로 찍으면 호출 화면이 열려요. <a class="text-brand font-bold underline" href="scenario.html">▶ 사고 대응 가상 시나리오 영상</a></p>
+        <p class="text-slate-600 text-sm sm:text-base mt-1.5 mb-4 leading-relaxed">관객 폰 카메라로 찍으면 호출 화면이 열려요. <a class="text-brand font-bold underline" href="scenario.html">▶ 사고 대응 가상 시나리오 영상</a> <a class="text-brand font-bold underline" href="intro.html">▶ 공연 전 사전 영상</a></p>
         <div class="grid gap-4 grid-cols-2">${cards.map(([h,t,s])=>`<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2">
           <div class="qr" data-qr="${APP}?v=${LOADV}#${h}"></div><b class="text-base font-extrabold text-slate-900">${t}</b><span class="text-xs text-slate-500">${s}</span></div>`).join('')}</div>
       </section>
