@@ -274,10 +274,10 @@ const dhdr = (t,right,dot) => `<header class="sticky top-0 z-10 bg-slate-950 bor
   <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 shrink-0 rounded-full ${dot?dot+' animate-pulse':'bg-slate-600'}"></span><h2 class="text-sm font-extrabold tracking-tight text-white truncate">${esc(t)}</h2></div><div class="flex items-center gap-2 shrink-0">${right||''}${needAuth(V.s)&&authed()&&!NS?'<button class="text-[11px] font-bold text-slate-300 border border-slate-600 hover:bg-slate-800 rounded-lg px-2 py-1" data-act="logout">근무 종료</button>':''}</div></header>`;
 const foot = '<p class="text-xs text-center text-slate-400 pt-2">시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.</p>';
 function loginScreen(s){ const mon=s==='M1';
-  return `<div class="min-h-[100dvh] max-w-[480px] mx-auto flex flex-col">${dhdr(mon?'응급처치실 모니터':'STAFF 알림','<span class="shrink-0 text-xs font-semibold text-slate-400">로그인</span>')}
+  return `<div class="min-h-[100dvh] max-w-[480px] mx-auto flex flex-col">${dhdr(mon?'응급처치실 모니터':s==='D1'?'좌석 팔찌 배정':'STAFF 알림','<span class="shrink-0 text-xs font-semibold text-slate-400">로그인</span>')}
   <div class="flex-1 p-6 flex flex-col justify-center gap-5 safe-b">
     <div class="text-center"><div class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 text-slate-200 mx-auto flex items-center justify-center text-2xl mb-3">${ic('lock')}</div>
-      <h1 class="text-2xl font-extrabold text-white">${mon?'응급처치실 로그인':'스태프 로그인'}</h1>
+      <h1 class="text-2xl font-extrabold text-white">${mon?'응급처치실 로그인':'스태프 로그인'}</h1>${s==='D1'?'<p class="text-sm text-amber-300 mt-2">좌석은 티켓에 적힌 좌석으로만 정해요. 스태프만 쓸 수 있어요.</p>':''}
       <p class="text-sm text-slate-400 mt-2 leading-relaxed">호출 위치가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
     <input type="text" id="login-code" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="근무 코드" aria-label="근무 코드" onkeydown="if(event.key==='Enter')ACT.login()" class="w-full h-14 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-2xl tracking-[0.3em] placeholder:text-slate-500 placeholder:tracking-normal placeholder:text-base">
     <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#b00d27] text-white font-bold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
@@ -734,7 +734,7 @@ function ring(){
 const LOGIN_CODE='0000'; // 단기 스태프
 const LEAD_CODE='1111'; // 구역 팀장·정규 스태프: 「보이는 모습별 간단 도움」까지 보임
 const isLead = () => !!NS || !!dget('lead',false);
-const needAuth = s => /^S\d$/.test(s)||s==='M1';
+const needAuth = s => /^S\d$/.test(s)||s==='M1'||s==='D1'; // 좌석 팔찌 배정도 스태프만
 const authed = () => !!NS || !!dget('auth',null);
 const isStaff = () => dget('role',null)==='staff' && authed();
 function onData(){
