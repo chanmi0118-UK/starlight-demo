@@ -86,7 +86,7 @@ const GUIDE = {
 };
 // 스태프 카드 뒷면 '증상별 대처' (시연화면/스태프카드.html과 같은 문구)
 const CARD = [ // 보이는 모습별 간단 도움 (2025 한국 심폐소생술 가이드라인 10장 바탕)
-  ['반응 없음·숨 이상','119 확인(스피커 유지) → 가슴압박 → AED는 가져온 사람이 음성대로. 의사 찾기·공연 중단은 다른 스태프'],
+  ['반응 없음·숨 이상','119 확인(스피커 유지) → 가슴압박 → AED는 가져온 사람이 음성대로. 의사 찾기는 다른 스태프, 공연 중단은 다른 스태프가 요청하고 책임자가 결정'],
   ['떨며 경련','위험물 치우기, 머리 받치기, 옆으로 눕히기, 시각 기록 → 처음 발작·5분↑·반복·다침·숨 이상·끝나고 안 깸은 119'],
   ['쓰러질 것 같음','바로 앉히거나 눕히기 → 안 깸·가슴 통증·숨참이면 119'],
   ['가슴 통증','쉬게 하고 즉시 119, AED 준비 (본인 약을 스스로 쓰면 건네기, 권하지 않음)'],
@@ -99,7 +99,7 @@ const CARD = [ // 보이는 모습별 간단 도움 (2025 한국 심폐소생술
   ['피가 남','장갑, 계속 직접 압박 → 심하면 즉시 119'],
   ['더위에 지침','서늘한 곳에서 식히기 → 혼란·경련이면 즉시 119'],
   ['넘어진 뒤 목·허리','그 자세 그대로, 일으키지 않고 119'],
-  ['인파에 밀림','책임자 보고, 공연 중단·유입 통제, 빠져나온 사람 호흡 확인']
+  ['인파에 밀림','책임자에게 공연 중단·유입 통제 요청, 빠져나온 사람 호흡 확인']
 ];
 const HOSP = '즉시 병원: 의식 저하 · 호흡 곤란 · 경련 · 반복 구토 · 머리 부상 후 의식 흐림';
 function cardRows(r){ // 이 호출에 맞는 줄을 위로
@@ -584,7 +584,7 @@ S4(p){ // 인계 완료 기록
   const r=S.reports[p.id]; if(!r) return SCREENS.S1();
   const b=r.bandId?getBand(r.bandId):null, end=r.closedAt||Date.now();
   const line=(k,v)=>`<div class="flex justify-between gap-3 py-2.5 border-b border-slate-700/70 last:border-0"><span class="text-sm text-slate-400 shrink-0">${k}</span><span class="text-sm font-bold text-white text-right">${v}</span></div>`;
-  return `<div class="${COL}">${dhdr('STAFF 인계 완료','<button class="shrink-0 min-h-[36px] text-xs font-black px-3 py-1 rounded-md bg-emerald-400 hover:bg-emerald-300 text-slate-950" data-act="toS1" aria-label="대기 화면으로">대기 화면 →</button>','bg-emerald-400')}
+  return `<div class="${COL}">${dhdr('STAFF 인계 완료','','bg-emerald-400')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic('handshake')}</div>
