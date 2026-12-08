@@ -271,7 +271,7 @@ const lhdr = (t,right,back) => `<header class="sticky top-0 z-10 bg-white border
   <div class="flex items-center gap-2 min-w-0">${back?`<button type="button" data-act="${back}" aria-label="뒤로" class="w-10 h-10 -ml-3 flex items-center justify-center text-slate-400 hover:text-slate-600">${ic('chevron-left')}</button>`:''}<span class="text-brand font-black text-lg">★</span><h2 class="text-sm font-bold tracking-tight leading-tight text-slate-900">STARLIGHT LIVE ${esc(t)}</h2></div>${right||''}</header>`;
 // 스태프·모니터용 어두운 헤더
 const dhdr = (t,right,dot) => `<header class="sticky top-0 z-10 bg-slate-950 border-b border-slate-800 px-5 py-3.5 flex items-center justify-between gap-2">
-  <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 shrink-0 rounded-full ${dot?dot+' animate-pulse':'bg-slate-600'}"></span><h2 class="text-sm font-extrabold tracking-tight text-white truncate">${esc(t)}</h2></div><div class="flex items-center gap-2 shrink-0">${right||''}${needAuth(V.s)&&authed()&&!NS?'<button class="text-[11px] font-bold text-slate-300 border border-slate-600 hover:bg-slate-800 rounded-lg px-2 py-1" data-act="logout">근무 종료</button>':''}</div></header>`;
+  <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 shrink-0 rounded-full ${dot?dot+' animate-pulse':'bg-slate-600'}"></span><h2 class="text-sm font-extrabold tracking-tight text-white truncate">${esc(t)}</h2></div><div class="flex items-center gap-2 shrink-0">${right||''}${['S1','M1','D1'].includes(V.s)&&authed()&&!NS?'<button class="text-[11px] font-bold text-slate-300 border border-slate-600 hover:bg-slate-800 rounded-lg px-2 py-1" data-act="logout">근무 종료</button>':''}</div></header>`;
 const foot = '<p class="text-xs text-center text-slate-400 pt-2">시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.</p>';
 function loginScreen(s){ const mon=s==='M1';
   return `<div class="min-h-[100dvh] max-w-[480px] mx-auto flex flex-col">${dhdr(mon?'응급처치실 모니터':s==='D1'?'좌석 팔찌 배정':'STAFF 알림','<span class="shrink-0 text-xs font-semibold text-slate-400">로그인</span>')}
@@ -505,6 +505,7 @@ A5(p){
 // ---------- 스태프 ----------
 S1(){
   const list=openReports(), urgentN=list.filter(noResp).length;
+  const done=Object.values(S.reports).filter(r=>r.status==='closed').sort((a,b)=>b.closedAt-a.closedAt).slice(0,3);
   const card=r=>{ const u=noResp(r);
     return `<div class="bg-slate-800/90 ${u?'border-2 border-red-500/70':'border border-slate-700'} rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">${badge(r)}<span class="text-xs text-slate-400 font-semibold tabular-nums">응급 접수 <span data-since="${r.createdAt}">${fmt(Date.now()-r.createdAt)}</span> 경과</span></div>
@@ -516,7 +517,7 @@ S1(){
   return `<div class="${COL}">${dhdr('STAFF 알림',right,list.length?(urgentN?'bg-red-500':'bg-amber-400'):'')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     ${list.length?list.map(card).join(''):`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 text-center"><div class="w-12 h-12 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xl mx-auto mb-3">${ic('bell')}</div>
-      <div class="text-lg font-black text-white">호출 대기 중</div><p class="text-sm text-slate-400 mt-1">호출이 들어오면 화면이 깜박이고 진동이 울려요. 화면을 켠 채로 두세요.</p></div>`}${foot}
+      <div class="text-lg font-black text-white">호출 대기 중</div><p class="text-sm text-slate-400 mt-1">호출이 들어오면 화면이 깜박이고 진동이 울려요. 화면을 켠 채로 두세요.</p></div>`}${done.length?`<div class="text-xs font-bold text-slate-400 pt-1">오늘 끝난 호출</div>${done.map(r=>`<button class="w-full text-left bg-slate-800/60 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-3" data-act="openDone" data-arg="${r.id}"><div class="min-w-0"><div class="text-base font-bold text-white truncate">${esc(r.locationLabel)}</div><div class="text-xs text-slate-400 mt-0.5">${clock(r.createdAt)} 접수 · ${esc(r.outcome||'인계')}</div></div><span class="shrink-0 text-xs font-black px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">완료</span></button>`).join('')}`:''}${foot}
   </div></div>`;
 },
 
@@ -583,7 +584,7 @@ S4(p){ // 인계 완료 기록
   const r=S.reports[p.id]; if(!r) return SCREENS.S1();
   const b=r.bandId?getBand(r.bandId):null, end=r.closedAt||Date.now();
   const line=(k,v)=>`<div class="flex justify-between gap-3 py-2.5 border-b border-slate-700/70 last:border-0"><span class="text-sm text-slate-400 shrink-0">${k}</span><span class="text-sm font-bold text-white text-right">${v}</span></div>`;
-  return `<div class="${COL}">${dhdr('STAFF 인계 완료','<button class="shrink-0 min-h-[36px] text-xs font-black px-3 py-1 rounded-md bg-emerald-400 hover:bg-emerald-300 text-slate-950" data-act="toS1" aria-label="종료하고 알림 화면으로">종료 →</button>','bg-emerald-400')}
+  return `<div class="${COL}">${dhdr('STAFF 인계 완료','<button class="shrink-0 min-h-[36px] text-xs font-black px-3 py-1 rounded-md bg-emerald-400 hover:bg-emerald-300 text-slate-950" data-act="toS1" aria-label="대기 화면으로">대기 화면 →</button>','bg-emerald-400')}
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic('handshake')}</div>
@@ -766,7 +767,7 @@ async function staffVerify(bandId){
 // ===== 버튼 =====
 const ACT = {
   login(){ const v=(($('login-code')||{}).value||'').trim(); if(v!==LOGIN_CODE&&v!==LEAD_CODE){ toast('근무 코드가 맞지 않아요'); return; } if(V.s==='M1'&&v!==LEAD_CODE){ toast('응급처치실 모니터는 책임자 코드(1111)로만 열려요'); return; } dset('auth',Date.now()); dset('lead',v===LEAD_CODE); known=null; render(); toast(v===LEAD_CODE?'팀장·정규 스태프로 로그인했어요':'단기 스태프로 로그인했어요'); },
-  logout(){ dset('auth',null); dset('lead',null); dset('active',null); render(); toast('근무를 종료했어요. 권한이 해제됐어요'); },
+  logout(){ if(!confirm('근무를 끝낼까요? 다시 쓰려면 코드를 넣어야 해요.')) return; dset('auth',null); dset('lead',null); dset('active',null); render(); toast('근무를 종료했어요. 권한이 해제됐어요'); },
   call119(){ toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
   async call119r(){ const r=S.reports[V.p.id]; if(r&&!r.reporter119At) await patch(r.id,{reporter119At:Date.now()}); toast(L('시연용: 실제로 전화가 걸리지 않습니다')); },
   toReport(){ openReportFor({band:V.p.band,fromA1:true}); },
@@ -785,7 +786,7 @@ const ACT = {
   ppos(x){ V.p.pos=V.p.pos===x?null:x; render(); },
   async send(){ const p=V.p; if(p.sending) return;
     const b=p.band?getBand(p.band):null;
-    const zoneId=p.place||(hasSeat(b))||p.zone; if(!zoneId) return;
+    const zoneId=p.place||(hasSeat(b)?b.zoneId:null)||p.zone; if(!zoneId) return;
     const base=p.place?ZONES[zoneId].name:(hasSeat(b)?seatLabel(b):ZONES[zoneId].name);
     const r={id:'r'+Date.now()+Math.random().toString(36).slice(2,6),createdAt:Date.now(),source:p.wifi?'wifi':(p.place?'place':'band'),bandId:p.place?null:p.band,
       originalBandId:null,placeId:p.place||null,zoneId,locationLabel:base+(p.pos?' ('+p.pos+')':''),consciousness:p.c,trauma:null,status:'received',
@@ -826,7 +827,7 @@ const ACT = {
   toStaff(){ location.hash='staff'; route(); },
   async copyStaff(){ const u=APP+'#staff'; try{ await navigator.clipboard.writeText(u); toast('스태프 링크를 복사했어요. 스태프 폰으로 보내 두세요'); }catch(e){ toast(u); } },
   toHome(){ dset('role',null); location.hash='home'; route(); },
-  toS1(){ go('S1'); },
+  toS1(){ go('S1'); }, openDone(id){ go('S4',{id}); },
   toS2(id){ go('S2',{id}); },
   async reset(){ if(!V.p.confirm){ V.p.confirm=true; const s=V.s; setTimeout(()=>{ if(V.s===s&&V.p.confirm){ V.p.confirm=false; render(); } },4000); return render(); }
     toast('초기화 중…'); await resetAll(); [V.s==='M1'?'':'role','active','smsOpened','urgentSeen','auth','lead'].forEach(k=>k&&dset(k,null)); known=null; V.p.confirm=false; render(); toast('처음 상태로 되돌렸어요'); }
