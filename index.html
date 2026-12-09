@@ -301,7 +301,10 @@ function regCard(b,o){ // v1.8: 스태프 화면에는 위치만. 선택 등록�
 }
 const ESC_MS = 20000; // 시연: 20초 동안 아무도 [출동]을 안 누르면 옆 구역·팀장에게 다시 알림 (실제 시간은 모의 훈련에서 정함)
 const escalated = r => r && r.status==='received' && Date.now()-r.createdAt>ESC_MS;
-const escNote = r => escalated(r) ? `<div class="rounded-xl bg-red-500/15 border border-red-500/50 px-3 py-2 text-sm font-bold text-red-200">⚠ 20초 동안 아무도 출동하지 않아 <b class="text-white">옆 구역 스태프·팀장</b>에게 다시 알렸어요 (팀장 무전 병행)</div>` : '';
+// 같은 팔찌로 「환자 없음」(장난·오인)으로 끝난 호출 수. 2번 이상이면 표시만 하고 출동은 그대로
+const prankN = r => r.bandId ? Object.values(S.reports).filter(x=>x.id!==r.id&&x.outcome==='환자 없음'&&x.bandId===r.bandId).length : 0;
+const prankNote = r => isOpen(r)&&prankN(r)>=2 ? `<div class="rounded-xl bg-amber-500/15 border border-amber-500/60 px-3 py-2 text-sm font-bold text-amber-200">⚠ 이 팔찌로 「환자 없음」(장난·오인) 호출이 ${prankN(r)}번 있었어요. 출동은 하고, 도착하면 상황을 확인하세요.</div>` : '';
+const escNote = r => prankNote(r) + (escalated(r) ? `<div class="rounded-xl bg-red-500/15 border border-red-500/50 px-3 py-2 text-sm font-bold text-red-200">⚠ 20초 동안 아무도 출동하지 않아 <b class="text-white">옆 구역 스태프·팀장</b>에게 다시 알렸어요 (팀장 무전 병행)</div>` : '');
 const loading = '<div class="p-8 text-center text-slate-500">불러오는 중… · Loading…</div>';
 
 const SCREENS = {
@@ -541,7 +544,7 @@ S2(p){
     ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-3.5 flex items-center gap-2 font-bold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-3.5"><p class="font-bold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#b00d27] text-white font-bold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
       <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${r.createdAt}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}</div>
-      <div class="text-xl font-black text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>
+      <div class="text-xl font-black text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>${prankNote(r)}
       <div class="mt-3 rounded-xl bg-slate-900/70 border border-slate-700 p-2">${venueMap([r],true)}</div>
       <div class="mt-3 pt-3 border-t border-slate-700/80 flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}</div></div>
     ${regCard(b,{urgent,help:true,extra:ok})}
@@ -562,6 +565,7 @@ S2(p){
       ${['그 자리로 가기','「119 불렀어요?」 묻기 (안 불렀으면 바로 119)','반응이 없고 숨을 안 쉬거나 헐떡이면 가슴압박','AED가 오면 받아 주고 패드 붙이기 돕기'].map((t,k)=>`<p class="text-sm text-slate-200 flex gap-2 mt-1.5"><b class="text-amber-300">${k+1}</b><span>${t}</span></p>`).join('')}
       <p class="text-sm font-bold text-amber-300 mt-3">잘 모르겠으면 곁에 있고 응급처치실을 부르세요</p></div>`}
     <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40" data-act="close">${ic('handshake')} 인계 완료</button>
+    <button class="w-full min-h-[44px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-sm font-bold text-slate-300" data-act="noPatient">환자가 없어요 (장난·오인으로 종료)</button>
     <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3.5"><p class="text-xs text-slate-400 mb-2">QR이 안 열리면 팔찌 번호 입력</p>
       <div class="flex gap-2"><input type="text" id="bandno" inputmode="numeric" maxlength="4" placeholder="0001" aria-label="팔찌 번호" class="flex-1 min-w-0 h-12 px-4 rounded-xl border border-slate-600 bg-slate-900 text-white text-base font-semibold tabular-nums outline-none focus:border-emerald-500 placeholder:text-slate-500">
       <button class="shrink-0 h-12 px-5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-600 font-bold text-white" data-act="manualVerify">확인</button></div></div>${foot}
@@ -594,7 +598,7 @@ S4(p){ // 인계 완료 기록
   <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic('handshake')}</div>
-      <div class="text-xl font-black text-white">${esc(r.outcome||'인계')} 완료</div>
+      <div class="text-xl font-black text-white">${r.outcome==='환자 없음'?'환자 없음 (장난·오인)으로 종료':esc(r.outcome||'인계')+' 완료'}</div>
       <p class="text-sm text-emerald-300 mt-1">호출부터 인계까지 <b class="tabular-nums">${fmt(end-r.createdAt)}</b></p></div>
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-4 py-1">
       ${line('위치',esc(r.locationLabel))}${line('접수',clock(r.createdAt))}${line('도착(팔찌 확인)',r.verifiedAt?clock(r.verifiedAt)+' · '+fmt(r.verifiedAt-r.createdAt)+' 걸림':'확인 안 함')}${line('119 문자',r.sms119At?clock(r.sms119At)+' (시연)':'보내지 않음')}${line('인계',clock(end))}${line('팔찌 좌석',hasSeat(b)?'있음 (24시간 안 좌석·반응 삭제, 구역·시각만 30일)':'없음')}</div>
@@ -611,7 +615,7 @@ M1(){
   const row=r=>{ const b=r.bandId?getBand(r.bandId):null; const end=r.verifiedAt||r.closedAt||r.cancelledAt;
     return `<tr class="${isOpen(r)?(now-r.createdAt<6000?'new':''):'done'}">
       <td class="${TD} tabular-nums text-slate-300">${clock(r.createdAt)}</td>
-      <td class="${TD}"><b class="text-white">${esc(r.locationLabel)}</b><div class="text-xs text-slate-400 mt-0.5">${src(r)}</div></td>
+      <td class="${TD}"><b class="text-white">${esc(r.locationLabel)}</b><div class="text-xs text-slate-400 mt-0.5">${src(r)}</div>${prankN(r)>=2?`<span class="inline-block mt-1 text-xs font-bold px-2 py-0.5 rounded bg-amber-500/25 text-amber-200">⚠ 장난 의심 ${prankN(r)}회</span>`:''}</td>
       <td class="${TD}"><div class="flex flex-col items-start gap-1">${stChip('반응',r.consciousness)}</div></td>
       <td class="${TD}">${hasSeat(b)?'<span class="text-sm text-slate-200">'+esc(seatLabel(b))+'</span>':'<span class="text-sm text-slate-400">좌석 없음</span>'}${b&&b.info&&isOpen(r)?(V.p.inf===r.id?infoBox(b,r):`<button type="button" class="block mt-1.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 text-emerald-200" data-act="minfo" data-arg="${r.id}">${ic('id-card')} 응급 정보 보기 (책임자)</button>`):''}</td>
       <td class="${TD}"><div class="flex flex-wrap items-center gap-1.5">${badge(r)}<b class="text-white">${STATUS[r.status]}</b></div>${escalated(r)?'<span class="inline-block mt-1.5 text-xs font-bold px-2 py-0.5 rounded bg-red-500/25 text-red-200">재알림: 옆 구역·팀장</span> ':''}${r.sms119At?'<span class="inline-block mt-1.5 text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">119 문자(시연)</span>':''}</td>
@@ -820,6 +824,7 @@ const ACT = {
   sms(){ V.p.sms=true; render(); },
   closeSms(){ V.p.sms=false; render(); },
   async sendSms(){ await patch(V.p.id,{sms119At:Date.now()}); toast('시연용: 실제로 보내지 않았습니다'); },
+  async noPatient(){ if(!confirm('도착했는데 쓰러진 사람이 없나요? 「환자 없음(장난·오인)」으로 끝내요. 같은 팔찌로 2번 이상 쌓이면 다음 호출에 표시돼요.')) return; const r=S.reports[V.p.id]; await patch(r.id,{status:'closed',closedAt:Date.now(),outcome:'환자 없음'}); dset('active',null); go('S4',{id:r.id}); },
   async close(){ const r=S.reports[V.p.id]; await patch(r.id,{status:'closed',closedAt:Date.now(),outcome:r.sms119At?'119 인계':'응급처치실 인계'}); dset('active',null); go('S4',{id:r.id}); },
   scan(){ startScan(); },
   scanClose(){ stopScan(); },
