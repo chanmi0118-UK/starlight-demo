@@ -126,7 +126,7 @@ function venueMap(reps, mini){
   const seatXY=(z,b,row,s)=>{ const B=MAPB[z]; return [BLK[b]+14+(s-1)*((BW-28)/(SEATS-1)), B.y+22+(row-1)*((B.h-32)/((B.rows-1)||1))]; };
   const dot=(x,y,c,big)=>`<circle class="ring" cx="${x}" cy="${y}" r="${big?9:6}" fill="none" stroke="${c}" stroke-width="3"/><circle class="blink" cx="${x}" cy="${y}" r="${big?9:6}" fill="${c}"/>`;
   let s=`<rect x="300" y="10" width="400" height="40" rx="8" fill="#334155"/><text x="500" y="36" text-anchor="middle" fill="#cbd5e1" font-size="17" font-weight="700">무대</text>
-    <rect x="482" y="70" width="36" height="150" fill="none" stroke="#10b981" stroke-dasharray="5 5"/><text x="500" y="240" text-anchor="middle" fill="#6ee7b7" font-size="12">중앙 스태프 통로</text>`;
+    <rect x="482" y="70" width="36" height="150" fill="none" stroke="#10b981" stroke-dasharray="5 5"/><text x="500" y="240" text-anchor="middle" fill="#6ee7b7" font-size="12">중앙 비상 대피 통로</text>`;
   ['STAND-A','STAND-B','STAND-C','STAND-D'].forEach(z=>{ const B=MAPB[z], h=hot.filter(x=>x.zone===z);
     s+=`<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="10" fill="#1e293b" stroke="#475569"/>`;
     h.forEach(x=>{ const i={앞:0,중간:1,뒤:2}[x.pos]; const y=i==null?B.y:B.y+i*B.h/3, hh=i==null?B.h:B.h/3;
