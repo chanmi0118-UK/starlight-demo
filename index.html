@@ -180,7 +180,7 @@ const DIAL=Object.fromEntries('AF93 AL355 DZ213 AD376 AO244 AG1 AR54 AM374 AU61 
 const ccName=c=>{ try{ return new Intl.DisplayNames([LANG()==='zh'?'zh-CN':LANG()],{type:'region'}).of(c)||c; }catch(e){ return c; } };
 const ccOpts=sel=>{ const top=defCC(), l=LANG()==='zh'?'zh-CN':LANG(); const all=Object.keys(DIAL).filter(c=>c!==top).map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1],l)); return [[top,ccName(top)],...all].map(([c,n])=>`<option value="${c}" ${sel===c?'selected':''}>${esc(n)} ${DIAL[c]}</option>`).join(''); };
 const footL = () => `<p class="text-xs text-center text-slate-400 pt-2">${L('시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.')}</p>`;
-const langBar = () => `<div class="flex justify-end gap-1.5 px-5 pt-3" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button type="button" data-act="lang" data-arg="${k}" aria-pressed="${LANG()===k}" class="text-xs font-bold px-2.5 py-1 rounded-full border ${LANG()===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-500 border-slate-200'}">${n}</button>`).join('')}</div>`;
+const langBar = () => `<div class="flex justify-end gap-1.5 px-5 pt-3" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button type="button" data-act="lang" data-arg="${k}" aria-pressed="${LANG()===k}" class="text-xs font-semibold px-2.5 py-1 rounded-full border ${LANG()===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-500 border-slate-200'}">${n}</button>`).join('')}</div>`;
 const STATUS = {received:'접수',dispatched:'출동 중',verified:'도착·확인',closed:'종료',cancelled:'취소됨'};
 const seedBand = id => Object.assign({registered:false,zoneId:null,seatDetail:''}, SEED[id]||{});
 
@@ -256,7 +256,7 @@ const allReports = () => Object.values(S.reports).sort((a,b)=>(isOpen(b)-isOpen(
 const hasSeat = b => !!(b&&b.registered&&b.zoneId);
 function seatLabel(b){ if(!b.zoneId) return ''; const z=ZONES[b.zoneId]; if(!z) return ''; return z.stand?z.name:(b.seatDetail?z.floor+' '+b.seatDetail:z.name); }
 function badge(r){
-  const t=(s,c)=>`<span class="inline-block shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-md tracking-wider ${c}">${s}</span>`;
+  const t=(s,c)=>`<span class="inline-block shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-lg tracking-wider ${c}">${s}</span>`;
   if(r.status==='cancelled') return t('취소됨','bg-slate-700 text-slate-300');
   if(r.status==='closed') return t('종료','bg-emerald-500/20 text-emerald-300');
   return noResp(r) ? t('긴급','bg-red-600 text-white') : t('확인 필요','bg-amber-400 text-slate-900');
@@ -274,31 +274,31 @@ function autoSms(){ // v1.7: 119는 발견한 관객이 폰으로 건다. 스태
 // ===== 화면 조각 (시연화면/등록화면.html·호출화면.html 디자인) =====
 const ic = (n,c) => `<i class="fa-solid fa-${n}${c?' '+c:''}" aria-hidden="true"></i>`;
 const COL = 'min-h-[100dvh] max-w-[480px] mx-auto flex flex-col';
-const BTN_RED = 'w-full min-h-[56px] px-4 bg-brand hover:bg-[#A90D26] active:scale-[0.98] text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 transition-colors disabled:opacity-40';
+const BTN_RED = 'w-full min-h-[56px] px-4 bg-brand hover:bg-[#A90D26] active:scale-[0.98] text-white font-semibold text-base rounded-2xl flex items-center justify-center gap-2 transition-colors disabled:opacity-40';
 const INP = 'w-full min-w-0 h-12 px-4 rounded-xl border border-slate-300 focus:border-brand focus:ring-2 focus:ring-red-100 outline-none text-base text-slate-900 bg-white font-medium placeholder:text-slate-400';
 const pill = (t,c) => `<span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full ${c}">${t}</span>`;
 // 관객용 밝은 헤더 (★ STARLIGHT LIVE …)
 const lhdr = (t,right,back) => `<header class="sticky top-0 z-10 bg-white border-b border-slate-100 px-5 py-4 flex items-center justify-between gap-2">
-  <div class="flex items-center gap-2 min-w-0">${back?`<button type="button" data-act="${back}" aria-label="${L('뒤로')}" class="w-11 h-11 -ml-3 flex items-center justify-center text-slate-400 hover:text-slate-600">${ic('chevron-left')}</button>`:''}<span class="text-brand font-bold text-lg">★</span><h2 class="text-sm font-bold tracking-tight leading-tight text-slate-900">STARLIGHT LIVE ${esc(t)}</h2></div>${right||''}</header>`;
+  <div class="flex items-center gap-2 min-w-0">${back?`<button type="button" data-act="${back}" aria-label="${L('뒤로')}" class="w-11 h-11 -ml-3 flex items-center justify-center text-slate-400 hover:text-slate-600">${ic('chevron-left')}</button>`:''}<span class="text-brand font-semibold text-lg">★</span><h2 class="text-sm font-semibold tracking-tight leading-tight text-slate-900">STARLIGHT LIVE ${esc(t)}</h2></div>${right||''}</header>`;
 // 스태프·모니터용 어두운 헤더
 const dhdr = (t,right,dot) => `<header class="sticky top-0 z-10 bg-slate-950 border-b border-slate-800 px-5 py-3.5 flex items-center justify-between gap-2">
-  <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 shrink-0 rounded-full ${dot?dot:'bg-slate-600'}"></span><h2 class="text-sm font-bold tracking-tight text-white truncate">${esc(t)}</h2></div><div class="flex items-center gap-2 shrink-0">${right||''}${['S1','M1','D1'].includes(V.s)&&authed()&&!NS?'<button class="text-xs font-bold text-slate-300 border border-slate-600 hover:bg-slate-800 rounded-lg px-2 py-1" data-act="logout">로그아웃</button>':''}</div></header>`;
+  <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 shrink-0 rounded-full ${dot?dot:'bg-slate-600'}"></span><h2 class="text-sm font-semibold tracking-tight text-white truncate">${esc(t)}</h2></div><div class="flex items-center gap-2 shrink-0">${right||''}${['S1','M1','D1'].includes(V.s)&&authed()&&!NS?'<button class="text-xs font-semibold text-slate-300 border border-slate-600 hover:bg-slate-800 rounded-lg px-2 py-1" data-act="logout">로그아웃</button>':''}</div></header>`;
 const foot = '<p class="text-xs text-center text-slate-400 pt-2">시연용 화면입니다. 실제 신고·전화·문자는 되지 않습니다.</p>';
 function loginScreen(s){ const mon=s==='M1';
   return `<div class="min-h-[100dvh] max-w-[480px] mx-auto flex flex-col">${dhdr(mon?'응급처치실 모니터':s==='D1'?'좌석 팔찌 배정':'STAFF 알림','<span class="shrink-0 text-xs font-semibold text-slate-400">로그인</span>')}
   <div class="flex-1 p-6 flex flex-col justify-center gap-5 safe-b">
     <div class="text-center"><div class="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 text-slate-200 mx-auto flex items-center justify-center text-2xl mb-3">${ic('lock')}</div>
-      <h1 class="text-2xl font-bold text-white">${mon?'응급처치실 로그인':'스태프 로그인'}</h1>${s==='D1'?'<p class="text-sm text-amber-300 mt-2">좌석은 티켓에 적힌 좌석으로만 정해요. 스태프만 쓸 수 있어요.</p>':''}
+      <h1 class="text-2xl font-semibold text-white">${mon?'응급처치실 로그인':'스태프 로그인'}</h1>${s==='D1'?'<p class="text-sm text-amber-300 mt-2">좌석은 티켓에 적힌 좌석으로만 정해요. 스태프만 쓸 수 있어요.</p>':''}
       <p class="text-sm text-slate-400 mt-2 leading-relaxed">호출 위치가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
     <input type="text" id="login-code" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="근무 코드" aria-label="근무 코드" onkeydown="if(event.key==='Enter')ACT.login()" class="w-full h-14 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-2xl tracking-[0.3em] placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-base">
-    <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#A90D26] text-white font-bold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
+    <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#A90D26] text-white font-semibold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
     <p class="text-xs text-slate-500 text-center leading-relaxed">${mon?'응급처치실 모니터(응급 정보 열람)는 담당자 코드만 · ':''}시연용 코드: 단기 스태프 <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b> · 팀장·정규 <b class="text-slate-300 tracking-widest">${LEAD_CODE}</b><br>(팀장·정규만 「보이는 모습별 간단 도움」이 보여요)<br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
   </div></div>`; }
 // 밝은 화면 선택 버튼 (aria-pressed 유지)
-const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-bold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
+const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-semibold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
 // 어두운 화면 상태 표시 (반응)
-const stChip = (k,v) => { const c = k==='반응'&&(v==='없음'||v==='모르겠음') ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-bold'
-  : k==='반응'&&v==='있음' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold'
+const stChip = (k,v) => { const c = k==='반응'&&(v==='없음'||v==='모르겠음') ? 'bg-red-500/20 border border-red-500/40 text-red-300 font-semibold'
+  : k==='반응'&&v==='있음' ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-semibold'
   : 'bg-slate-700 text-slate-300 font-medium';
   return `<span class="inline-block px-2 py-0.5 rounded text-sm ${c}">${k}: ${esc(v||'모름')}</span>`; };
 const src = r => r.source==='sms'?'문자 호출':r.source==='wifi'?'응급 와이파이 호출':r.source==='place'?'기둥 QR 호출':'팔찌 QR 호출';
@@ -307,15 +307,15 @@ function regCard(b,o){ // v1.8: 스태프 화면에는 위치만. 선택 등록�
   o=o||{};
   const seat=hasSeat(b)?seatLabel(b):'';
   return `<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
-    <span class="text-sm font-bold text-slate-200 flex items-center gap-1.5">${ic('location-dot','text-slate-400')} ${seat?'팔찌 좌석: '+esc(seat):(o.none||'좌석 없는 팔찌 (호출 때 고른 구역으로 출동)')}</span>
+    <span class="text-sm font-semibold text-slate-200 flex items-center gap-1.5">${ic('location-dot','text-slate-400')} ${seat?'팔찌 좌석: '+esc(seat):(o.none||'좌석 없는 팔찌 (호출 때 고른 구역으로 출동)')}</span>
     <p class="text-xs text-slate-400 mt-1.5">이름·연락처·건강정보는 스태프 화면에 안 떠요(응급 정보 담당자만). 상태 판단은 응급처치실 의료 인력이 해요.</p>${o.extra||''}</div>`;
 }
 const ESC_MS = 20000; // 시연: 20초 동안 아무도 [출동]을 안 누르면 옆 구역·팀장에게 다시 알림 (실제 시간은 모의 훈련에서 정함)
 const escalated = r => r && r.status==='received' && Date.now()-r.createdAt>ESC_MS;
 // 같은 팔찌로 「환자 없음」(장난·오인)으로 끝난 호출 수. 2번 이상이면 표시만 하고 출동은 그대로
 const prankN = r => r.bandId ? Object.values(S.reports).filter(x=>x.id!==r.id&&x.outcome==='환자 없음'&&x.bandId===r.bandId).length : 0;
-const prankNote = r => isOpen(r)&&prankN(r)>=2 ? `<div class="rounded-xl bg-amber-500/15 border border-amber-500/60 px-3 py-2 text-sm font-bold text-amber-200">⚠ 이 팔찌로 「환자 없음」(장난·오인) 호출이 ${prankN(r)}번 있었어요. 출동은 하고, 도착하면 상황을 확인하세요.</div>` : '';
-const escNote = r => prankNote(r) + (escalated(r) ? `<div class="rounded-xl bg-red-500/15 border border-red-500/50 px-3 py-2 text-sm font-bold text-red-200">⚠ 20초 동안 아무도 출동하지 않아 <b class="text-white">옆 구역 스태프·팀장</b>에게 다시 알렸어요 (팀장 무전 병행)</div>` : '');
+const prankNote = r => isOpen(r)&&prankN(r)>=2 ? `<div class="rounded-xl bg-amber-500/15 border border-amber-500/60 px-3 py-2 text-sm font-semibold text-amber-200">⚠ 이 팔찌로 「환자 없음」(장난·오인) 호출이 ${prankN(r)}번 있었어요. 출동은 하고, 도착하면 상황을 확인하세요.</div>` : '';
+const escNote = r => prankNote(r) + (escalated(r) ? `<div class="rounded-xl bg-red-500/15 border border-red-500/50 px-3 py-2 text-sm font-semibold text-red-200">⚠ 20초 동안 아무도 출동하지 않아 <b class="text-white">옆 구역 스태프·팀장</b>에게 다시 알렸어요 (팀장 무전 병행)</div>` : '');
 const loading = '<div class="p-8 text-center text-slate-500">불러오는 중… · Loading…</div>';
 
 const SCREENS = {
@@ -327,18 +327,18 @@ HOME(p){
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
       <section>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">관객은 팔찌 QR을 찍으세요</h1>
-        <p class="text-slate-600 text-sm sm:text-base mt-1.5 mb-4 leading-relaxed">관객 폰 카메라로 찍으면 호출 화면이 열려요. <a class="text-brand font-bold underline" href="scenario.html">▶ 사고 대응 가상 시나리오 영상</a> <a class="text-brand font-bold underline" href="intro.html">▶ 공연 전 사전 영상</a></p>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">관객은 팔찌 QR을 찍으세요</h1>
+        <p class="text-slate-600 text-sm sm:text-base mt-1.5 mb-4 leading-relaxed">관객 폰 카메라로 찍으면 호출 화면이 열려요. <a class="text-brand font-semibold underline" href="scenario.html">▶ 사고 대응 가상 시나리오 영상</a> <a class="text-brand font-semibold underline" href="intro.html">▶ 공연 전 사전 영상</a></p>
         <div class="grid gap-4 grid-cols-2">${cards.map(([h,t,s])=>`<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2">
-          <div class="qr" data-qr="${APP}?v=${LOADV}#${h}"></div><b class="text-base font-bold text-slate-900">${t}</b><span class="text-xs text-slate-500">${s}</span></div>`).join('')}</div>
+          <div class="qr" data-qr="${APP}?v=${LOADV}#${h}"></div><b class="text-base font-semibold text-slate-900">${t}</b><span class="text-xs text-slate-500">${s}</span></div>`).join('')}</div>
       </section>
       <aside class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col gap-3 lg:sticky lg:top-20">
-        <div><h2 class="text-lg font-bold">스태프·응급처치실</h2>
+        <div><h2 class="text-lg font-semibold">스태프·응급처치실</h2>
           <p class="text-sm text-slate-300 mt-1 leading-relaxed">QR을 찍지 않아요. 링크로 열고 한 번 로그인하면 근무가 끝날 때까지 유지돼요. (시연용 코드: 스태프 0000 · 팀장·응급처치실 1111)</p></div>
-        <button class="min-h-[56px] px-4 rounded-xl bg-brand hover:bg-[#A90D26] font-bold text-base flex items-center justify-center gap-2" data-act="toStaff">${ic('mobile-screen')} 스태프 화면 열기</button>
-        <button class="min-h-[56px] px-4 rounded-xl bg-white/10 hover:bg-white/15 font-bold text-base flex items-center justify-center gap-2" data-act="toDesk">${ic('ticket')} 좌석 팔찌 배정 (분실·재발급/정정)</button>
-        <button class="min-h-[56px] px-4 rounded-xl bg-white/10 hover:bg-white/15 font-bold text-base flex items-center justify-center gap-2" data-act="toMonitor">${ic('display')} 응급처치실 모니터로</button>
-        <button class="min-h-[56px] px-4 rounded-xl border ${p&&p.confirm?'border-amber-400 text-amber-300 bg-amber-400/10':'border-white/25 text-slate-200 hover:bg-white/5'} font-bold text-base flex items-center justify-center gap-2" data-act="reset">${ic('rotate-left')} ${p&&p.confirm?'한 번 더 누르면 초기화돼요':'초기화'}</button>
+        <button class="min-h-[56px] px-4 rounded-xl bg-brand hover:bg-[#A90D26] font-semibold text-base flex items-center justify-center gap-2" data-act="toStaff">${ic('mobile-screen')} 스태프 화면 열기</button>
+        <button class="min-h-[56px] px-4 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-base flex items-center justify-center gap-2" data-act="toDesk">${ic('ticket')} 좌석 팔찌 배정 (분실·재발급/정정)</button>
+        <button class="min-h-[56px] px-4 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-base flex items-center justify-center gap-2" data-act="toMonitor">${ic('display')} 응급처치실 모니터로</button>
+        <button class="min-h-[56px] px-4 rounded-xl border ${p&&p.confirm?'border-amber-400 text-amber-300 bg-amber-400/10':'border-white/25 text-slate-200 hover:bg-white/5'} font-semibold text-base flex items-center justify-center gap-2" data-act="reset">${ic('rotate-left')} ${p&&p.confirm?'한 번 더 누르면 초기화돼요':'초기화'}</button>
         <button class="self-start text-xs font-semibold text-slate-300 underline underline-offset-2 mt-1" data-act="copyStaff">${ic('link')} 스태프 링크 복사 (폰으로 보내기)</button>
       </aside>
     </div>
@@ -348,18 +348,18 @@ HOME(p){
 // ---------- 좌석 팔찌 배정: 공연 전 팔찌 ID마다 좌석을 정함 ----------
 D1(p){
   const band=p.band||'0002', z=p.zone||'SEAT-2F', seat=!ZONES[z].stand;
-  const linked=BANDS.map(id=>{ const b=getBand(id); return `<li class="flex justify-between gap-2 py-2 border-b border-slate-100 text-sm"><b>${id!=='0001'?'예비 #':'팔찌 #'}${id}</b><span class="${hasSeat(b)?'text-emerald-700 font-bold':'text-slate-400'}">${b.registered&&b.zoneId?esc(seatLabel(b))+' · 좌석 있음':'좌석 없음'}</span></li>`; }).join('');
+  const linked=BANDS.map(id=>{ const b=getBand(id); return `<li class="flex justify-between gap-2 py-2 border-b border-slate-100 text-sm"><b>${id!=='0001'?'예비 #':'팔찌 #'}${id}</b><span class="${hasSeat(b)?'text-emerald-700 font-semibold':'text-slate-400'}">${b.registered&&b.zoneId?esc(seatLabel(b))+' · 좌석 있음':'좌석 없음'}</span></li>`; }).join('');
   return `<div class="${COL}">${lhdr('좌석 팔찌 배정',pill('분실·재발급/정정','text-slate-600 bg-slate-100'),'toHome')}
   <div class="flex-1 p-5 space-y-5 safe-b">
-    <div><h1 class="text-xl font-bold text-slate-900">새 팔찌에 좌석 정하기</h1>
+    <div><h1 class="text-xl font-semibold text-slate-900">새 팔찌에 좌석 정하기</h1>
       <p class="text-sm text-slate-500 mt-1">공연 전 배정은 <b>좌석표 파일로 한꺼번에</b> 하고, 이 화면은 분실·재발급/정정 때 <b>한 개씩</b> 써요. 같은 좌석이던 옛 팔찌는 자동으로 해제돼요. 새 팔찌 겉에는 좌석 스티커를 붙여 주세요.</p></div>
-    <div><p class="text-sm font-bold text-slate-700 mb-1.5">① 팔찌 고르기</p>
+    <div><p class="text-sm font-semibold text-slate-700 mb-1.5">① 팔찌 고르기</p>
       <div class="grid grid-cols-2 gap-2">${BANDS.map(id=>chip(band===id,'dband',id,(id!=='0001'?'예비 #':'팔찌 #')+id)).join('')}</div></div>
-    <div><p class="text-sm font-bold text-slate-700 mb-1.5">② 이 팔찌의 좌석 정하기</p>
+    <div><p class="text-sm font-semibold text-slate-700 mb-1.5">② 이 팔찌의 좌석 정하기</p>
       <div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(x=>chip(z===x,'dzone',x,SHORT[x])).join('')}</div>
       ${seat?`<input type="text" id="d-seat" placeholder="예: B구역 5열 12번" value="${esc(p.seat||'B구역 5열 12번')}" class="${INP} mt-2">`:''}</div>
     <button class="${BTN_RED}" data-act="dlink">${ic('link')} 좌석 정하기 (재발급 포함)</button>
-    <div class="rounded-2xl border border-slate-200 p-4"><p class="text-sm font-bold text-slate-700 mb-1">팔찌별 좌석</p><ul>${linked}</ul></div>
+    <div class="rounded-2xl border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-700 mb-1">팔찌별 좌석</p><ul>${linked}</ul></div>
     <p class="text-xs text-slate-400 text-center">시연용 화면입니다. 이름·연락처·예매 정보는 쓰지 않아요.</p>${foot}
   </div></div>`;
 },
@@ -369,7 +369,7 @@ W1(p){ const z=p.zone;
   return `<div class="${COL}">${lhdr(L('응급 호출'),pill('Wi-Fi','text-emerald-700 bg-emerald-50'))}
   ${langBar()}<div class="flex-1 p-6 flex flex-col gap-5 safe-b">
     <div class="text-center mt-4"><div class="w-16 h-16 rounded-full bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">${ic('wifi')}</div>
-      <h1 class="text-xl font-bold text-slate-900">${L('응급 와이파이에 연결됐어요')}</h1>
+      <h1 class="text-xl font-semibold text-slate-900">${L('응급 와이파이에 연결됐어요')}</h1>
       <p class="text-sm text-slate-500 mt-1">STARLIGHT-EMERGENCY · ${esc(locL(ZONES[z].name))}</p></div>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm text-slate-700">
       <p class="flex gap-2">${ic('key','text-slate-400 mt-0.5')}<span>${L('비밀번호는 QR 안에 들어 있어 따로 입력하지 않아요')}</span></p>
@@ -397,21 +397,21 @@ A1(p){ return `<div class="${COL}">${lhdr(L('응급 호출'),'')}
   ${langBar()}<div class="flex-1 p-6 flex flex-col justify-between gap-6 safe-b">
     <button class="${BTN_RED}" data-act="toReport">${ic('bell')} ${L('응급 호출하기')}</button>
     <div class="flex flex-col items-center text-center mt-2">
-      <div class="relative w-56 h-44 rounded-3xl bg-red-50 mb-5" aria-hidden="true">
+      <div class="relative w-56 h-44 rounded-2xl bg-red-50 mb-5" aria-hidden="true">
         <div class="absolute left-8 top-8 w-16 h-28 rounded-xl border-4 border-slate-800 bg-white flex items-center justify-center text-brand text-2xl">${ic('qrcode')}</div>
-        <div class="absolute right-6 bottom-10 w-28 h-12 rounded-full bg-brand flex items-center justify-center shadow-md"><span class="w-9 h-9 rounded-full bg-white text-brand flex items-center justify-center text-lg font-bold">★</span></div>
+        <div class="absolute right-6 bottom-10 w-28 h-12 rounded-full bg-brand flex items-center justify-center shadow-md"><span class="w-9 h-9 rounded-full bg-white text-brand flex items-center justify-center text-lg font-semibold">★</span></div>
       </div>
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand text-xs font-bold mb-3">${ic('qrcode')} ${L('팔찌 QR 인식 완료')}</div>
-      <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-2">${L('좌석이 없는 팔찌예요')}</h1>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-brand text-xs font-semibold mb-3">${ic('qrcode')} ${L('팔찌 QR 인식 완료')}</div>
+      <h1 class="text-2xl font-semibold text-slate-900 tracking-tight mb-2">${L('좌석이 없는 팔찌예요')}</h1>
       <p class="text-slate-600 text-sm leading-relaxed px-2">${L('보통은 내 좌석이 정해진 팔찌를 받아요. 이 팔찌는 좌석이 없어서, 호출할 때 위치를 한 번 골라요')}</p>
       <div class="w-full mt-5 bg-red-50/70 border border-red-200 rounded-2xl p-4 text-left">
-        <p class="text-sm font-bold text-brand mb-2">${L('쓰러진 사람을 보면')}</p>
-        <p class="text-sm text-slate-800 font-bold flex gap-2"><b class="text-brand">1</b><span>${L('119는 내 폰으로 (스피커 켜기)')}</span></p>
-        <p class="text-sm text-slate-800 font-bold flex gap-2 mt-1"><b class="text-brand">2</b><span>${L('주변에 "사람 쓰러졌어요! 이분 팔찌로 스태프 불러 주세요!"')}</span></p>
-        <p class="text-sm text-slate-800 font-bold flex gap-2 mt-1"><b class="text-brand">3</b><span>${L('옆 사람은 그 사람 팔찌를 찍어 스태프 부르기')}</span></p></div>
+        <p class="text-sm font-semibold text-brand mb-2">${L('쓰러진 사람을 보면')}</p>
+        <p class="text-sm text-slate-800 font-semibold flex gap-2"><b class="text-brand">1</b><span>${L('119는 내 폰으로 (스피커 켜기)')}</span></p>
+        <p class="text-sm text-slate-800 font-semibold flex gap-2 mt-1"><b class="text-brand">2</b><span>${L('주변에 "사람 쓰러졌어요! 이분 팔찌로 스태프 불러 주세요!"')}</span></p>
+        <p class="text-sm text-slate-800 font-semibold flex gap-2 mt-1"><b class="text-brand">3</b><span>${L('옆 사람은 그 사람 팔찌를 찍어 스태프 부르기')}</span></p></div>
       <div class="w-full mt-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-left flex items-start gap-3">
         <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 shrink-0 text-sm">${ic('shield-halved')}</div>
-        <div class="space-y-1 min-w-0"><p class="text-sm font-bold text-slate-800">STARLIGHT LIVE BAND #${esc(p.band)}</p><p class="text-xs leading-normal text-slate-500">${L('이름·연락처·건강정보는 원하는 사람만 따로 등록해요. 호출할 때는 위치만 보내요.')}</p></div>
+        <div class="space-y-1 min-w-0"><p class="text-sm font-semibold text-slate-800">STARLIGHT LIVE BAND #${esc(p.band)}</p><p class="text-xs leading-normal text-slate-500">${L('이름·연락처·건강정보는 원하는 사람만 따로 등록해요. 호출할 때는 위치만 보내요.')}</p></div>
       </div>
     </div>
     <div class="w-full flex flex-col gap-2">
@@ -427,23 +427,23 @@ A3(p){
   else { zoneId=p.zone||null; tag=L('층·구역을 골라 주세요'); }
   const pick=!p.place&&!hasSeat(b);
   const stand=zoneId&&ZONES[zoneId]&&ZONES[zoneId].stand;
-  return `<div class="${COL}">${lhdr(L('응급 호출'),pill(`<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>${p.place?L('기둥 QR'):L('팔찌 QR')}</span>`,'text-emerald-700 bg-emerald-50 border border-emerald-200'),p.fromA1?'backA1':undefined)}
+  return `<div class="${COL}">${lhdr(L('응급 호출'),pill(`<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${p.place?L('기둥 QR'):L('팔찌 QR')}</span>`,'text-emerald-700 bg-emerald-50 border border-emerald-200'),p.fromA1?'backA1':undefined)}
   ${langBar()}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
-    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 flex items-start gap-3 shadow-sm">
-      <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-sm font-bold" aria-hidden="true">!</div>
-      <div><p class="text-base font-bold text-amber-900 leading-snug">${L('반응이 없으면 119는 내 폰으로 먼저')}</p><p class="text-xs text-amber-700 leading-snug mt-0.5">${L('스피커를 켜고 상담원 말대로 하세요. 이 화면은 스태프와 응급처치실을 불러요')}</p></div></div>
+    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 flex items-start gap-3 shadow-sm">
+      <div class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 text-sm font-semibold" aria-hidden="true">!</div>
+      <div><p class="text-base font-semibold text-amber-900 leading-snug">${L('반응이 없으면 119는 내 폰으로 먼저')}</p><p class="text-xs text-amber-700 leading-snug mt-0.5">${L('스피커를 켜고 상담원 말대로 하세요. 이 화면은 스태프와 응급처치실을 불러요')}</p></div></div>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-      <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-bold text-slate-500 flex items-center gap-1">${ic('location-dot','text-slate-400')} ${L('현재 위치')}</span><span class="text-xs font-semibold px-2 py-0.5 rounded ${pick?'text-amber-800 bg-amber-100':'text-emerald-700 bg-emerald-100/70'}">${tag}</span></div>
-      ${pick?`<div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(z=>chip(zoneId===z,'pzone',z,locL(SHORT[z]))).join('')}</div>`:`<div class="text-2xl font-extrabold text-slate-900 tracking-tight">${esc(locL(label))}</div>`}
+      <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-semibold text-slate-500 flex items-center gap-1">${ic('location-dot','text-slate-400')} ${L('현재 위치')}</span><span class="text-xs font-semibold px-2 py-0.5 rounded ${pick?'text-amber-800 bg-amber-100':'text-emerald-700 bg-emerald-100/70'}">${tag}</span></div>
+      ${pick?`<div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(z=>chip(zoneId===z,'pzone',z,locL(SHORT[z]))).join('')}</div>`:`<div class="text-2xl font-bold text-slate-900 tracking-tight">${esc(locL(label))}</div>`}
       ${stand?`<div class="grid grid-cols-3 gap-2 mt-3">${['앞','중간','뒤'].map(x=>chip(p.pos===x,'ppos',x,L(x))).join('')}</div>`:''}</div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
-      <div class="text-sm font-bold text-slate-800 mb-1.5">${L('어깨를 두드려 보세요. 반응이 있나요?')}</div>
+      <div class="text-sm font-semibold text-slate-800 mb-1.5">${L('어깨를 두드려 보세요. 반응이 있나요?')}</div>
       <div class="grid grid-cols-3 gap-2">${['있음','없음','모르겠음'].map(v=>chip(p.c===v,'apick','c|'+v,L(v),v==='없음')).join('')}</div></div>
-    <button class="w-full min-h-[64px] rounded-2xl bg-brand text-white text-xl font-extrabold flex items-center justify-center gap-2 emergency-pulse active:scale-[0.98] transition-colors disabled:opacity-40 disabled:shadow-none disabled:animate-none" data-act="send" ${zoneId&&p.c&&!p.sending?'':'disabled'}>
+    <button class="w-full min-h-[64px] rounded-2xl bg-brand text-white text-xl font-bold flex items-center justify-center gap-2 emergency-pulse active:scale-[0.98] transition-colors disabled:opacity-40 disabled:shadow-none disabled:animate-none" data-act="send" ${zoneId&&p.c&&!p.sending?'':'disabled'}>
       ${ic(p.sending?'spinner':'bell',p.sending?'animate-spin':'')} ${p.sending?L('전송 중…'):L('응급 호출 보내기')}</button>
     <p class="text-xs text-center ${zoneId&&p.c?'text-slate-400':'text-amber-700 font-semibold'} -mt-2">${!zoneId?L('위치를 먼저 골라 주세요'):!p.c?L('반응 여부를 고르면 부를 수 있어요 (모르면 모르겠음)'):L('누르면 응급처치실(AED)과 구역 스태프에게 바로 갑니다')}</p>
     <div><p class="text-xs text-slate-500 text-center font-semibold">${L('스태프가 빨리 가도록 돕는 장치예요. 119 신고를 대신하지 않아요.')}</p><p class="text-xs text-slate-400 text-center mt-1">${L('잘못 눌렀으면 접수 후 10초 안에 취소할 수 있어요.')}</p>${footL()}</div>
-    ${p.band&&!p.place?`<button type="button" class="w-full rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-bold py-3 flex items-center justify-center gap-2" data-act="info">${ic('id-card')} ${(getBand(p.band)||{}).info?L('응급 정보 등록됨 · 고치기'):L('공연 전이라면: 응급 정보 등록 (선택)')}</button>`:''}
+    ${p.band&&!p.place?`<button type="button" class="w-full rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold py-3 flex items-center justify-center gap-2" data-act="info">${ic('id-card')} ${(getBand(p.band)||{}).info?L('응급 정보 등록됨 · 고치기'):L('공연 전이라면: 응급 정보 등록 (선택)')}</button>`:''}
   </div></div>`;
 },
 
@@ -452,17 +452,17 @@ A6(p){ const b=getBand(p.band)||{}, f=p.f||{}; if(f.cc==null||(f.cc&&!DIAL[f.cc]
   const inp=(k,ph,type)=>`<input data-f="${k}" type="${type||'text'}" value="${esc(f[k]||'')}" placeholder="${ph}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base">`;
   return `<div class="${COL}">${lhdr(L('응급 정보 등록'),pill(L('선택'),'text-emerald-700 bg-emerald-50 border border-emerald-200'),'backInfo')}
   ${langBar()}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
-    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><p class="text-sm font-bold text-emerald-800">${L('내 좌석')}: ${hasSeat(b)?esc(locL(seatLabel(b))):L('좌석 없음')}</p><p class="text-xs text-slate-700 mt-1">${L('좌석은 팔찌에 이미 정해져 있어요. 아래는 원하는 사람만 적어요.')}</p></div>
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><p class="text-sm font-semibold text-emerald-800">${L('내 좌석')}: ${hasSeat(b)?esc(locL(seatLabel(b))):L('좌석 없음')}</p><p class="text-xs text-slate-700 mt-1">${L('좌석은 팔찌에 이미 정해져 있어요. 아래는 원하는 사람만 적어요.')}</p></div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-2.5">
-      ${b.info?`<p class="text-xs text-emerald-800 font-semibold">${L('이미 등록한 정보는 여기서 다시 보이지 않아요. 4자리 번호를 넣고 새로 적으면 바뀌어요.')}</p>`:''}<p class="text-sm font-bold text-slate-800">${L('이름·비상연락처')}</p>${inp('name',L('이름'))}<div class="grid gap-2"><select data-f="cc" aria-label="${L('국가번호')}" class="w-full rounded-xl border border-slate-300 px-1.5 py-3 text-sm bg-white"><option value="" ${f.cc?'':'selected'}>${L('국가번호')}</option>${ccOpts(f.cc)}</select><div class="flex-1 min-w-0">${inp('contact',L('비상연락처 (가족 등)'),'tel')}</div></div><p class="text-xs text-slate-500 -mt-1">${L('한국에 있는 연락처(같이 온 일행·숙소)를 먼저 적어 주세요. 없으면 해외 가족 번호를 국가번호와 함께 적어요.')}</p>
-      <p class="text-sm font-bold text-slate-800 mt-1">${L('지병·복용 약·알레르기')}</p>
+      ${b.info?`<p class="text-xs text-emerald-800 font-semibold">${L('이미 등록한 정보는 여기서 다시 보이지 않아요. 4자리 번호를 넣고 새로 적으면 바뀌어요.')}</p>`:''}<p class="text-sm font-semibold text-slate-800">${L('이름·비상연락처')}</p>${inp('name',L('이름'))}<div class="grid gap-2"><select data-f="cc" aria-label="${L('국가번호')}" class="w-full rounded-xl border border-slate-300 px-1.5 py-3 text-sm bg-white"><option value="" ${f.cc?'':'selected'}>${L('국가번호')}</option>${ccOpts(f.cc)}</select><div class="flex-1 min-w-0">${inp('contact',L('비상연락처 (가족 등)'),'tel')}</div></div><p class="text-xs text-slate-500 -mt-1">${L('한국에 있는 연락처(같이 온 일행·숙소)를 먼저 적어 주세요. 없으면 해외 가족 번호를 국가번호와 함께 적어요.')}</p>
+      <p class="text-sm font-semibold text-slate-800 mt-1">${L('지병·복용 약·알레르기')}</p>
       <textarea data-f="health" rows="2" placeholder="${L('예: 천식, 흡입기는 가방 안')}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base">${esc(f.health||'')}</textarea>
-      <p class="text-sm font-bold text-slate-800 mt-1">${b.pin?L('등록 때 정한 4자리 번호'):L('4자리 번호 정하기')}</p>
+      <p class="text-sm font-semibold text-slate-800 mt-1">${b.pin?L('등록 때 정한 4자리 번호'):L('4자리 번호 정하기')}</p>
       <input data-f="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(f.pin||'')}" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base tracking-[0.5em]">
       <p class="text-xs text-slate-500">${b.pin?L('고치거나 지우려면 이 번호가 맞아야 해요. 옆 사람이 내 팔찌를 찍어도 못 바꿔요.'):L('나중에 약이 바뀌어 고칠 때 이 번호가 있어야 해요. 그래서 옆 사람이 내 팔찌를 찍어도 바꾸거나 지울 수 없어요.')}</p></div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-2.5">
       <button type="button" data-act="kid" aria-pressed="${!!f.kid}" class="flex items-center gap-2.5 text-sm text-slate-800 text-left"><span class="w-5 h-5 shrink-0 rounded border-2 ${f.kid?'bg-red-600 border-red-600 text-white':'border-slate-400'} flex items-center justify-center text-xs">${f.kid?'✓':''}</span>${L('만 14세 미만이에요')}</button>
-      ${f.kid?(f.gok?`<p class="text-sm font-bold text-emerald-700">${ic('circle-check')} ${L('보호자 본인인증 완료 (시연)')}</p>`:`<p class="text-xs text-slate-600">${L('함께 온 보호자가 자기 폰 번호로 본인인증을 해야 등록돼요.')}</p>${inp('gphone',L('보호자 휴대전화 번호'),'tel')}<button type="button" data-act="gauth" class="w-full min-h-[48px] rounded-xl border-2 border-slate-300 font-bold text-slate-800">${L('보호자 본인인증 (시연)')}</button>`):''}</div>
+      ${f.kid?(f.gok?`<p class="text-sm font-semibold text-emerald-700">${ic('circle-check')} ${L('보호자 본인인증 완료 (시연)')}</p>`:`<p class="text-xs text-slate-600">${L('함께 온 보호자가 자기 폰 번호로 본인인증을 해야 등록돼요.')}</p>${inp('gphone',L('보호자 휴대전화 번호'),'tel')}<button type="button" data-act="gauth" class="w-full min-h-[48px] rounded-xl border-2 border-slate-300 font-semibold text-slate-800">${L('보호자 본인인증 (시연)')}</button>`):''}</div>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
       ${cb('c1',L('(선택) 이름·비상연락처를 응급 호출 때 쓰는 것에 동의합니다'))}
       ${cb('c2',L('(선택) 지병·약·알레르기(건강 정보)를 응급 호출 때 쓰는 것에 동의합니다'))}
@@ -479,37 +479,37 @@ A4(p){
   if((p.closed||Date.now()-r.createdAt>10000)&&r.status!=='cancelled') return `<div class="${COL}">${lhdr(L('응급 호출'),pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
     ${langBar()}<div class="flex-1 p-6 flex flex-col items-center justify-center text-center gap-4 safe-b">
       <div class="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600 flex items-center justify-center text-3xl">${ic('check')}</div>
-      ${noResp(r)&&isOpen(r)?`<div class="w-full bg-red-50/90 border-2 border-red-200 rounded-2xl p-4"><h2 class="text-lg font-bold text-brand leading-snug">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h2></div>`:''}
-      <h1 class="text-2xl font-bold text-slate-900 leading-snug">${L('호출이 전달됐어요')}</h1>
+      ${noResp(r)&&isOpen(r)?`<div class="w-full bg-red-50/90 border-2 border-red-200 rounded-2xl p-4"><h2 class="text-lg font-semibold text-brand leading-snug">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h2></div>`:''}
+      <h1 class="text-2xl font-semibold text-slate-900 leading-snug">${L('호출이 전달됐어요')}</h1>
       <p class="text-base text-slate-600 leading-relaxed">${L('곁에 있어 주세요.<br>스태프가 가고 있어요.')}</p>
-      <button class="mt-2 w-full max-w-xs min-h-[52px] rounded-2xl bg-slate-900 text-white font-bold" data-act="closeTab">${ic('xmark')} ${L('화면 닫기')}</button>
+      <button class="mt-2 w-full max-w-xs min-h-[52px] rounded-2xl bg-slate-900 text-white font-semibold" data-act="closeTab">${ic('xmark')} ${L('화면 닫기')}</button>
       ${noResp(r)?'':`<p class="text-xs text-slate-400 mt-2">${L('반응이 없어지면 바로 내 폰으로 119에 전화하세요.')}</p>`}${footL()}</div></div>`;
   const prog={received:L('스태프에게 알림이 갔어요'),dispatched:L('스태프가 출동했어요'),verified:L('스태프가 도착했어요'),closed:L('인계가 끝났어요'),cancelled:L('호출을 취소했어요')}[r.status];
   const open=isOpen(r), cancelled=r.status==='cancelled', urgent=noResp(r)&&open;
-  return `<div class="${COL}">${lhdr(L('응급 호출'),cancelled?pill(L('취소됨'),'text-slate-600 bg-slate-100'):urgent?pill(L('최우선 응급'),'font-bold text-white bg-brand'):pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
+  return `<div class="${COL}">${lhdr(L('응급 호출'),cancelled?pill(L('취소됨'),'text-slate-600 bg-slate-100'):urgent?pill(L('최우선 응급'),'font-semibold text-white bg-brand'):pill(L('접수 완료'),'text-emerald-700 bg-emerald-50'))}
   ${langBar()}<div class="flex-1 p-5 flex flex-col justify-between gap-5 safe-b"><div class="flex flex-col gap-4">
-    ${urgent?`<div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-4 text-center"><h2 class="text-lg font-bold text-brand leading-snug">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h2>
+    ${urgent?`<div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-4 text-center"><h2 class="text-lg font-semibold text-brand leading-snug">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h2>
       ${r.status!=='received'?`<p class="text-sm text-slate-600 mt-1">${L('스태프가 출동했어요. AED도 응급처치실에서 오고 있어요')}</p>`:''}<p class="text-xs text-slate-500 mt-1">${L('주변 관객에게 "사람 쓰러졌어요!"라고 알려 도움을 받으세요.')}</p></div>`:''}
     <div class="text-center mt-1">
       <div class="w-16 h-16 rounded-full ${cancelled?'bg-slate-100 border-2 border-slate-300 text-slate-500':'bg-emerald-50 border-2 border-emerald-500/30 text-emerald-600'} mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">${ic(cancelled?'xmark':'check')}</div>
-      <h1 class="text-xl font-bold text-slate-900 leading-snug">${cancelled?L('호출을 취소했어요'):L('호출이 접수됐어요.<br>스태프가 가고 있어요')}</h1>
+      <h1 class="text-xl font-semibold text-slate-900 leading-snug">${cancelled?L('호출을 취소했어요'):L('호출이 접수됐어요.<br>스태프가 가고 있어요')}</h1>
       <p class="text-sm text-slate-500 mt-1.5">${L('위치')}: ${esc(locL(r.locationLabel))}</p>
-      <p class="inline-flex items-center gap-1.5 mt-2 text-xs font-bold px-2.5 py-1 rounded-full ${cancelled?'bg-slate-100 text-slate-600':'bg-emerald-50 text-emerald-700'}">${ic('circle-info')} ${prog}</p></div>
-    ${(r.status==='received'||r.status==='dispatched')&&Date.now()-r.createdAt<10000?`<button class="w-full min-h-[52px] bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-bold text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2 transition-colors" data-act="cancel" data-until="${(+r.createdAt||0)+10000}">${ic('clock','text-slate-500')}<span data-cd>${L('실수로 눌렀어요 ({0}초 안에 취소)',10)}</span></button>`:''}
+      <p class="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold px-2.5 py-1 rounded-full ${cancelled?'bg-slate-100 text-slate-600':'bg-emerald-50 text-emerald-700'}">${ic('circle-info')} ${prog}</p></div>
+    ${(r.status==='received'||r.status==='dispatched')&&Date.now()-r.createdAt<10000?`<button class="w-full min-h-[52px] bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 font-semibold text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2 transition-colors" data-act="cancel" data-until="${(+r.createdAt||0)+10000}">${ic('clock','text-slate-500')}<span data-cd>${L('실수로 눌렀어요 ({0}초 안에 취소)',10)}</span></button>`:''}
   </div>
-  <div>${open?`<button class="w-full min-h-[52px] mb-3 rounded-2xl bg-slate-900 text-white font-bold" data-act="closeTab">${ic('xmark')} ${L('화면 닫기')}</button><p class="text-xs text-slate-400 text-center">${L('스태프가 빠르게 이동 중이에요. 자리를 지켜 주세요.')}</p>`:''}${footL()}</div></div></div>`;
+  <div>${open?`<button class="w-full min-h-[52px] mb-3 rounded-2xl bg-slate-900 text-white font-semibold" data-act="closeTab">${ic('xmark')} ${L('화면 닫기')}</button><p class="text-xs text-slate-400 text-center">${L('스태프가 빠르게 이동 중이에요. 자리를 지켜 주세요.')}</p>`:''}${footL()}</div></div></div>`;
 },
 
 A5(p){
   const r=S.reports[p.id]; if(!r) return loading;
   const prog={received:L('스태프에게 알림이 갔어요'),dispatched:L('스태프가 출동했어요. AED도 응급처치실에서 오고 있어요'),verified:L('스태프가 도착했어요'),closed:L('인계가 끝났어요'),cancelled:L('호출을 취소했어요')}[r.status];
-  return `<div class="${COL}">${lhdr(L('응급 호출'),pill(L('최우선 응급'),'font-bold text-white bg-brand'))}
+  return `<div class="${COL}">${lhdr(L('응급 호출'),pill(L('최우선 응급'),'font-semibold text-white bg-brand'))}
   ${langBar()}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
     <div class="bg-red-50/90 border-2 border-red-200 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-brand text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">${ic('heart-pulse')}</div>
-      <h1 class="text-2xl font-extrabold text-brand leading-snug tracking-tight">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h1>
+      <h1 class="text-2xl font-bold text-brand leading-snug tracking-tight">${L('119에 전화했나요?<br>아직이면 지금 거세요')}</h1>
       <p class="text-sm text-slate-600 mt-2 leading-relaxed">${L('누가 이미 119와 통화 중이면 상담원 말대로 가슴압박을 이어 가세요')}</p></div>
-    <button class="${BTN_RED} text-lg font-bold" data-act="call119r">${ic('phone')} ${L('119 전화하기')}</button>
+    <button class="${BTN_RED} text-lg font-semibold" data-act="call119r">${ic('phone')} ${L('119 전화하기')}</button>
     <p class="text-xs text-slate-400 text-center -mt-2">${L('시연에서는 전화가 걸리지 않아요.')}</p>
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-sm text-slate-700">
       <p class="flex gap-2.5"><b class="text-brand">1</b><span>${L('아직이면 내 폰으로 119에 전화하고 스피커 켜기')}</span></p>
@@ -517,8 +517,8 @@ A5(p){
       <p class="flex gap-2.5"><b class="text-brand">3</b><span>${L('AED와 스태프는 이미 오고 있어요')}</span></p></div>
     <div class="p-4 bg-slate-900 text-white rounded-2xl flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shrink-0">${ic('bolt')}</div>
-      <div class="min-w-0"><p class="text-sm font-bold leading-tight">${prog}</p><p class="text-xs text-slate-400 mt-0.5">${L('위치')}: ${esc(locL(r.locationLabel))}</p></div></div>
-    <button class="w-full min-h-[52px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2" data-act="backA4">${ic('list-check')} ${L('호출 상태 보기 (취소·진행 상황)')}</button>${footL()}
+      <div class="min-w-0"><p class="text-sm font-semibold leading-tight">${prog}</p><p class="text-xs text-slate-400 mt-0.5">${L('위치')}: ${esc(locL(r.locationLabel))}</p></div></div>
+    <button class="w-full min-h-[52px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2" data-act="backA4">${ic('list-check')} ${L('호출 상태 보기 (취소·진행 상황)')}</button>${footL()}
   </div></div>`;
 },
 
@@ -529,15 +529,15 @@ S1(){
   const card=r=>{ const u=noResp(r);
     return `<div class="bg-slate-800/90 ${u?'border-2 border-red-500/70':'border border-slate-700'} rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">${badge(r)}<span class="text-xs text-slate-400 font-semibold tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과</span></div>
-      <div class="text-lg font-bold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>
+      <div class="text-lg font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>
       <div class="flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}<span class="text-xs text-slate-400">${src(r)} · ${STATUS[r.status]}</span></div>
       ${escNote(r)}
-      <button class="w-full min-h-[52px] rounded-xl font-bold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-colors ${u?'bg-brand text-white shadow-lg':'bg-amber-400 text-slate-900'}" data-act="dispatch" data-arg="${esc(r.id)}">${ic('person-running')} ${r.status==='received'?'출동':'출동 화면 열기'}</button></div>`; };
-  const right=list.length?`<span class="shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-md tracking-wider ${urgentN?'bg-red-600 text-white':'bg-amber-400 text-slate-900'}">${urgentN?'긴급 '+urgentN:'확인 필요 '+list.length}건</span>`:'<span class="text-xs font-semibold text-slate-400">대기 중</span>';
+      <button class="w-full min-h-[52px] rounded-xl font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-colors ${u?'bg-brand text-white shadow-lg':'bg-amber-400 text-slate-900'}" data-act="dispatch" data-arg="${esc(r.id)}">${ic('person-running')} ${r.status==='received'?'출동':'출동 화면 열기'}</button></div>`; };
+  const right=list.length?`<span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-lg ${urgentN?'bg-red-600 text-white':'bg-amber-400 text-slate-900'}">${urgentN?'긴급 '+urgentN:'확인 필요 '+list.length}건</span>`:'<span class="text-xs font-semibold text-slate-400">대기 중</span>';
   return `<div class="${COL}">${dhdr('STAFF 알림',right,list.length?(urgentN?'bg-red-500':'bg-amber-400'):'')}
-  <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
+  <div class="flex-1 p-5 flex flex-col gap-3 safe-b">
     ${list.length?list.map(card).join(''):`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 text-center"><div class="w-12 h-12 rounded-full bg-slate-700 text-slate-300 flex items-center justify-center text-xl mx-auto mb-3">${ic('bell')}</div>
-      <div class="text-lg font-bold text-white">호출 대기 중</div><p class="text-sm text-slate-400 mt-1">호출이 들어오면 화면이 깜박이고 진동이 울려요. 화면을 켠 채로 두세요.</p></div>`}${done.length?`<div class="text-xs font-bold text-slate-400 pt-1">오늘 끝난 호출</div>${done.map(r=>`<button class="w-full text-left bg-slate-800/60 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-3" data-act="openDone" data-arg="${esc(r.id)}"><div class="min-w-0"><div class="text-base font-bold text-white truncate">${esc(r.locationLabel)}</div><div class="text-xs text-slate-400 mt-0.5">${clock(r.createdAt)} 접수 · ${esc(r.outcome||'인계')}</div></div><span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">완료</span></button>`).join('')}`:''}${foot}
+      <div class="text-lg font-semibold text-white">호출 대기 중</div><p class="text-sm text-slate-400 mt-1">호출이 들어오면 화면이 깜박이고 진동이 울려요. 화면을 켠 채로 두세요.</p></div>`}${done.length?`<div class="text-xs font-semibold text-slate-400 pt-1">오늘 끝난 호출</div>${done.map(r=>`<button class="w-full text-left bg-slate-800/60 border border-slate-700 rounded-2xl p-4 flex items-center justify-between gap-3" data-act="openDone" data-arg="${esc(r.id)}"><div class="min-w-0"><div class="text-base font-semibold text-white truncate">${esc(r.locationLabel)}</div><div class="text-xs text-slate-400 mt-0.5">${clock(r.createdAt)} 접수 · ${esc(r.outcome||'인계')}</div></div><span class="shrink-0 text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">완료</span></button>`).join('')}`:''}${foot}
   </div></div>`;
 },
 
@@ -546,55 +546,55 @@ S2(p){
   const b=r.bandId?getBand(r.bandId):null, reg=hasSeat(b);
   const urgent=noResp(r);
   const sent=r.sms119At?`<span class="text-xs font-semibold text-emerald-300">· 보냄(시연) ${clock(r.sms119At)}</span>`:'';
-  const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
+  const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
   return `<div class="${COL}">${dhdr(isLead()?'팀장·정규 출동 중':'단기 스태프 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
-  <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
-    <button class="self-start text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5" data-act="toS1">${ic('arrow-left')} 알림 목록</button>
-    ${urgent?`<div class="bg-brand rounded-2xl p-4 shadow-lg border border-red-500 flex items-center gap-2.5 font-bold text-base text-white">${ic('person-running','text-xl')}<span>환자 곁으로 → 숨 안 쉬거나 이상하게 쉬면 가슴압박 (AED는 응급처치실에서 출동)</span></div>`
-      :`<div class="bg-slate-800 rounded-2xl p-3.5 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-bold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">AED·구급상자 함께 출동</span></div>`}
-    ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-3.5 flex items-center gap-2 font-bold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-3.5"><p class="font-bold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-bold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
+  <div class="flex-1 p-5 flex flex-col gap-3 safe-b">
+    <button class="self-start text-sm font-semibold text-slate-300 hover:text-white flex items-center gap-1.5" data-act="toS1">${ic('arrow-left')} 알림 목록</button>
+    ${urgent?`<div class="bg-brand rounded-2xl p-4 shadow-lg border border-red-500 flex items-center gap-2.5 font-semibold text-base text-white">${ic('person-running','text-xl')}<span>환자 곁으로 → 숨 안 쉬거나 이상하게 쉬면 가슴압박 (AED는 응급처치실에서 출동)</span></div>`
+      :`<div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-semibold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">AED·구급상자 함께 출동</span></div>`}
+    ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-4 flex items-center gap-2 font-semibold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-4"><p class="font-semibold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-semibold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
       <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}</div>
-      <div class="text-xl font-bold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>${prankNote(r)}
+      <div class="text-xl font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>${prankNote(r)}
       <div class="mt-3 rounded-xl bg-slate-900/70 border border-slate-700 p-2">${venueMap([r],true)}</div>
       <div class="mt-3 pt-3 border-t border-slate-700/80 flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}</div></div>
     ${regCard(b,{urgent,help:true,extra:ok})}
-    ${[].map(c=>`<div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4"><div class="text-sm font-bold text-amber-300 flex items-center gap-1.5 mb-1">${ic('circle-info')} ${esc(GUIDE[c][0])}</div>
+    ${[].map(c=>`<div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4"><div class="text-sm font-semibold text-amber-300 flex items-center gap-1.5 mb-1">${ic('circle-info')} ${esc(GUIDE[c][0])}</div>
       ${GUIDE[c].slice(1).map(x=>x.startsWith('*')?`<p class="text-xs text-amber-400/90 mt-2 font-medium">${esc(x)}</p>`:`<p class="text-sm text-slate-200 leading-relaxed">${esc(x)}</p>`).join('')}</div>`).join('')}
     ${`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-sm font-semibold border border-slate-700 flex flex-wrap items-center justify-center gap-x-1.5" data-act="sms">${ic('comment-dots')} 119 문자 (시끄러워 통화가 어려울 때) ${sent}</button>`}
     <div class="${r.verifyResult?'bg-emerald-500/15 border-2 border-emerald-500/70':'bg-emerald-600/10 border-2 border-dashed border-emerald-500/60'} rounded-2xl p-4 flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">${ic(r.verifyResult?'circle-check':'id-badge')}</div>
-      <div class="min-w-0"><p class="font-bold text-white">${r.verifyResult?'도착·확인됨 '+clock(r.verifiedAt):'도착 후 환자 팔찌 찍어 확인'}</p>${r.verifyResult?'':'<p class="text-xs text-slate-400 mt-0.5">아래 버튼을 누르고 환자 팔찌의 QR을 비추세요.</p>'}</div></div>
-    <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2" data-act="scan">${ic('camera')} ${r.verifyResult?'다른 팔찌 다시 찍기':'환자 팔찌 QR 찍기'}</button>
-    ${isLead()?`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-bold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'보이는 모습별 간단 도움 접기 (팀장·정규)':'보이는 모습별 간단 도움 보기 (팀장·정규)'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
+      <div class="min-w-0"><p class="font-semibold text-white">${r.verifyResult?'도착·확인됨 '+clock(r.verifiedAt):'도착 후 환자 팔찌 찍어 확인'}</p>${r.verifyResult?'':'<p class="text-xs text-slate-400 mt-0.5">아래 버튼을 누르고 환자 팔찌의 QR을 비추세요.</p>'}</div></div>
+    <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 rounded-2xl text-base font-semibold text-white flex items-center justify-center gap-2" data-act="scan">${ic('camera')} ${r.verifyResult?'다른 팔찌 다시 찍기':'환자 팔찌 QR 찍기'}</button>
+    ${isLead()?`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-semibold text-slate-200 flex items-center justify-center gap-2" data-act="card" aria-expanded="${!!p.card}">${ic('notes-medical')} ${p.card?'보이는 모습별 간단 도움 접기 (팀장·정규)':'보이는 모습별 간단 도움 보기 (팀장·정규)'} ${ic(p.card?'chevron-up':'chevron-down','text-xs')}</button>
     ${p.card?`<div class="rounded-2xl border border-slate-700 overflow-hidden">
-      <div class="bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-amber-300 border-b border-slate-700">팀장·정규 스태프용 · 판단은 119와 응급처치실 의료 인력에게</div>
+      <div class="bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-amber-300 border-b border-slate-700">팀장·정규 스태프용 · 판단은 119와 응급처치실 의료 인력에게</div>
       ${cardRows(r).map(([s,t,on])=>`<div class="grid grid-cols-[88px_1fr] gap-3 px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}">
-        <b class="text-sm ${on?'text-red-300':'text-slate-200'}">${s}${on?'<br><span class="inline-block mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white">이 호출</span>':''}</b><span class="text-sm ${on?'font-bold text-white':'text-slate-300'}">${esc(t)}</span></div>`).join('')}
-      <div class="bg-red-600 text-white px-3.5 py-3 font-bold text-sm">${HOSP}</div></div>`:''}`:`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
-      <div class="text-sm font-bold text-white mb-2.5">${ic('id-badge')} 단기 스태프는 이 순서만</div>
+        <b class="text-sm ${on?'text-red-300':'text-slate-200'}">${s}${on?'<br><span class="inline-block mt-1 text-xs font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white">이 호출</span>':''}</b><span class="text-sm ${on?'font-semibold text-white':'text-slate-300'}">${esc(t)}</span></div>`).join('')}
+      <div class="bg-red-600 text-white px-3.5 py-3 font-semibold text-sm">${HOSP}</div></div>`:''}`:`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
+      <div class="text-sm font-semibold text-white mb-2.5">${ic('id-badge')} 단기 스태프는 이 순서만</div>
       ${['그 자리로 가기','「119 불렀어요?」 묻기 (안 불렀으면 바로 119)','반응이 없고 숨을 안 쉬거나 이상하게 쉬면(헐떡임 등) 가슴압박','AED가 오면 받아 주고 패드 붙이기 돕기'].map((t,k)=>`<p class="text-sm text-slate-200 flex gap-2 mt-1.5"><b class="text-amber-300">${k+1}</b><span>${t}</span></p>`).join('')}
-      <p class="text-sm font-bold text-amber-300 mt-3">관객 곁을 떠나지 말고 응급처치 인력을 부르세요</p></div>`}
-    <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40" data-act="close">${ic('handshake')} 인계 완료</button>
-    <button class="w-full min-h-[44px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-sm font-bold text-slate-300" data-act="noPatient">환자가 없어요 (장난·오인으로 종료)</button>
-    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3.5"><p class="text-xs text-slate-400 mb-2">QR이 안 열리면 팔찌 번호 입력</p>
+      <p class="text-sm font-semibold text-amber-300 mt-3">관객 곁을 떠나지 말고 응급처치 인력을 부르세요</p></div>`}
+    <button class="w-full min-h-[56px] bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/40" data-act="close">${ic('handshake')} 인계 완료</button>
+    <button class="w-full min-h-[44px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-sm font-semibold text-slate-300" data-act="noPatient">환자가 없어요 (장난·오인으로 종료)</button>
+    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4"><p class="text-xs text-slate-400 mb-2">QR이 안 열리면 팔찌 번호 입력</p>
       <div class="flex gap-2"><input type="text" id="bandno" inputmode="numeric" maxlength="4" placeholder="0001" aria-label="팔찌 번호" class="flex-1 min-w-0 h-12 px-4 rounded-xl border border-slate-600 bg-slate-900 text-white text-base font-semibold tabular-nums outline-none focus:border-emerald-500 placeholder:text-slate-400">
-      <button class="shrink-0 h-12 px-5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-600 font-bold text-white" data-act="manualVerify">확인</button></div></div>${foot}
+      <button class="shrink-0 h-12 px-5 rounded-xl bg-slate-700 hover:bg-slate-600 border border-slate-600 font-semibold text-white" data-act="manualVerify">확인</button></div></div>${foot}
   </div></div>`;
 },
 
 S3(p){
   if(p.none) return `<div class="${COL}">${dhdr('STAFF 팔찌 확인')}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
-    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 text-center text-lg font-bold text-white">진행 중인 호출이 없습니다</div>
-    <button class="w-full min-h-[52px] bg-slate-800 border border-slate-700 rounded-xl font-bold text-white" data-act="toS1">알림 화면으로</button>${foot}</div></div>`;
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 text-center text-lg font-semibold text-white">진행 중인 호출이 없습니다</div>
+    <button class="w-full min-h-[52px] bg-slate-800 border border-slate-700 rounded-xl font-semibold text-white" data-act="toS1">알림 화면으로</button>${foot}</div></div>`;
   const r=S.reports[p.id]; if(!r) return SCREENS.S1();
   const b=getBand(r.bandId);
   const msg=p.result==='일치'?'호출된 사람이 맞습니다':(p.wasPlace?'이 팔찌를 호출에 연결했습니다':'호출된 팔찌와 다릅니다.<br>이 팔찌로 바꿨습니다');
-  return `<div class="${COL}">${dhdr('STAFF 팔찌 확인',`<span class="shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-md bg-emerald-400 text-slate-950">팔찌 #${esc(r.bandId)}</span>`,'bg-emerald-400')}
-  <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
+  return `<div class="${COL}">${dhdr('STAFF 팔찌 확인',`<span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-emerald-400 text-slate-950">팔찌 #${esc(r.bandId)}</span>`,'bg-emerald-400')}
+  <div class="flex-1 p-5 flex flex-col gap-3 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic(p.result==='일치'?'circle-check':'arrows-rotate')}</div>
-      <div class="text-xl font-bold text-white leading-snug">${msg}</div>
+      <div class="text-xl font-semibold text-white leading-snug">${msg}</div>
       <p class="text-xs text-emerald-300 mt-2">팔찌 QR 인식 완료 · ${esc(r.locationLabel)}</p></div>
     ${regCard(b,{urgent:noResp(r),none:'좌석 없는 팔찌'})}
     <button class="${BTN_RED}" data-act="toS2" data-arg="${esc(r.id)}">${ic('arrow-left')} 출동 화면으로</button>${foot}
@@ -604,43 +604,43 @@ S3(p){
 S4(p){ // 인계 완료 기록
   const r=S.reports[p.id]; if(!r) return SCREENS.S1();
   const b=r.bandId?getBand(r.bandId):null, end=r.closedAt||Date.now();
-  const line=(k,v)=>`<div class="flex justify-between gap-3 py-2.5 border-b border-slate-700/70 last:border-0"><span class="text-sm text-slate-400 shrink-0">${k}</span><span class="text-sm font-bold text-white text-right">${v}</span></div>`;
+  const line=(k,v)=>`<div class="flex justify-between gap-3 py-2.5 border-b border-slate-700/70 last:border-0"><span class="text-sm text-slate-400 shrink-0">${k}</span><span class="text-sm font-semibold text-white text-right">${v}</span></div>`;
   return `<div class="${COL}">${dhdr('STAFF 인계 완료','','bg-emerald-400')}
-  <div class="flex-1 p-5 flex flex-col gap-3.5 safe-b">
+  <div class="flex-1 p-5 flex flex-col gap-3 safe-b">
     <div class="bg-emerald-500/15 border-2 border-emerald-500/70 rounded-2xl p-5 text-center">
       <div class="w-14 h-14 rounded-full bg-emerald-600 text-white flex items-center justify-center text-2xl mx-auto mb-3">${ic('handshake')}</div>
-      <div class="text-xl font-bold text-white">${r.outcome==='환자 없음'?'환자 없음 (장난·오인)으로 종료':esc(r.outcome||'인계')+' 완료'}</div>
+      <div class="text-xl font-semibold text-white">${r.outcome==='환자 없음'?'환자 없음 (장난·오인)으로 종료':esc(r.outcome||'인계')+' 완료'}</div>
       <p class="text-sm text-emerald-300 mt-1">호출부터 인계까지 <b class="tabular-nums">${fmt(end-r.createdAt)}</b></p></div>
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl px-4 py-1">
       ${line('위치',esc(r.locationLabel))}${line('접수',clock(r.createdAt))}${line('도착(팔찌 확인)',r.verifiedAt?clock(r.verifiedAt)+' · '+fmt(r.verifiedAt-r.createdAt)+' 걸림':'확인 안 함')}${line('119 문자',r.sms119At?clock(r.sms119At)+' (시연)':'보내지 않음')}${line('인계',clock(end))}${line('팔찌 좌석',hasSeat(b)?'있음 (24시간 안 좌석·반응 삭제, 구역·시각만 30일)':'없음')}</div>
     <p class="text-xs text-slate-400 text-center">이 기록은 응급처치실 모니터에도 '종료'로 남아요.</p>
-    <button class="w-full min-h-[56px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl text-base font-bold text-white flex items-center justify-center gap-2" data-act="toS1">${ic('bell')} 알림 화면으로 (다음 호출 대기)</button>${foot}
+    <button class="w-full min-h-[56px] bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl text-base font-semibold text-white flex items-center justify-center gap-2" data-act="toS1">${ic('bell')} 알림 화면으로 (다음 호출 대기)</button>${foot}
   </div></div>`;
 },
 
 // ---------- 모니터 ----------
 M1(){
   const all=allReports(), n=all.filter(isOpen).length, now=Date.now();
-  const infoBox=(b,r)=>{ const i=b.info||{}, c=b.consent||{}; return `<div class="mt-2 text-xs text-slate-100 bg-slate-950/80 border border-emerald-500/50 rounded-lg p-2.5 space-y-1 max-w-[260px]"><div class="font-bold text-emerald-300">응급 정보 · 담당자 열람 ${clock(r.infoViewedAt||now)}</div>${i.name?`<div>이름: ${esc(i.name)}</div>`:''}${i.contact?`<div>비상연락처: ${esc(i.contact)}</div>`:''}${i.health?`<div>지병·약·알레르기: ${esc(i.health)}</div>`:''}<div class="text-slate-400">119 구급대 전달 동의: ${c.share119?'예':'아니오'}</div></div>`; };
+  const infoBox=(b,r)=>{ const i=b.info||{}, c=b.consent||{}; return `<div class="mt-2 text-xs text-slate-100 bg-slate-950/80 border border-emerald-500/50 rounded-lg p-2.5 space-y-1 max-w-[260px]"><div class="font-semibold text-emerald-300">응급 정보 · 담당자 열람 ${clock(r.infoViewedAt||now)}</div>${i.name?`<div>이름: ${esc(i.name)}</div>`:''}${i.contact?`<div>비상연락처: ${esc(i.contact)}</div>`:''}${i.health?`<div>지병·약·알레르기: ${esc(i.health)}</div>`:''}<div class="text-slate-400">119 구급대 전달 동의: ${c.share119?'예':'아니오'}</div></div>`; };
   const TD='px-3 py-3.5 border-b border-slate-700/70 align-top';
   const row=r=>{ const b=r.bandId?getBand(r.bandId):null; const end=r.verifiedAt||r.closedAt||r.cancelledAt;
     return `<tr class="${isOpen(r)?(now-r.createdAt<6000?'new':''):'done'}">
       <td class="${TD} tabular-nums text-slate-300">${clock(r.createdAt)}</td>
-      <td class="${TD}"><b class="text-white">${esc(r.locationLabel)}</b><div class="text-xs text-slate-400 mt-0.5">${src(r)}</div>${prankN(r)>=2?`<span class="inline-block mt-1 text-xs font-bold px-2 py-0.5 rounded bg-amber-500/25 text-amber-200">⚠ 장난 의심 ${prankN(r)}회</span>`:''}</td>
+      <td class="${TD}"><b class="text-white">${esc(r.locationLabel)}</b><div class="text-xs text-slate-400 mt-0.5">${src(r)}</div>${prankN(r)>=2?`<span class="inline-block mt-1 text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/25 text-amber-200">⚠ 장난 의심 ${prankN(r)}회</span>`:''}</td>
       <td class="${TD}"><div class="flex flex-col items-start gap-1">${stChip('반응',r.consciousness)}</div></td>
-      <td class="${TD}">${hasSeat(b)?'<span class="text-sm text-slate-200">'+esc(seatLabel(b))+'</span>':'<span class="text-sm text-slate-400">좌석 없음</span>'}${b&&b.info&&isOpen(r)&&!r.verifiedAt?`<span class="block mt-1.5 text-xs font-bold px-2 py-1 rounded bg-slate-700/60 text-slate-300">${ic('lock')} 응급 정보 잠김 · 스태프가 환자 팔찌를 찍으면 열림</span>`:''}${b&&b.info&&isOpen(r)&&r.verifiedAt?(V.p.inf===r.id?infoBox(b,r):`<button type="button" class="block mt-1.5 text-xs font-bold px-2 py-1 rounded bg-emerald-500/20 text-emerald-200" data-act="minfo" data-arg="${esc(r.id)}">${ic('id-card')} 응급 정보 보기 (담당자)</button>`):''}</td>
-      <td class="${TD}"><div class="flex flex-wrap items-center gap-1.5">${badge(r)}<b class="text-white">${STATUS[r.status]}</b></div>${escalated(r)?'<span class="inline-block mt-1.5 text-xs font-bold px-2 py-0.5 rounded bg-red-500/25 text-red-200">재알림: 옆 구역·팀장</span> ':''}${r.sms119At?'<span class="inline-block mt-1.5 text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">119 문자(시연)</span>':''}</td>
-      <td class="${TD} tabular-nums font-bold text-white" data-since="${+r.createdAt||0}" data-stop="${+end||''}">${fmt((end||now)-r.createdAt)}</td></tr>`; };
+      <td class="${TD}">${hasSeat(b)?'<span class="text-sm text-slate-200">'+esc(seatLabel(b))+'</span>':'<span class="text-sm text-slate-400">좌석 없음</span>'}${b&&b.info&&isOpen(r)&&!r.verifiedAt?`<span class="block mt-1.5 text-xs font-semibold px-2 py-1 rounded bg-slate-700/60 text-slate-300">${ic('lock')} 응급 정보 잠김 · 스태프가 환자 팔찌를 찍으면 열림</span>`:''}${b&&b.info&&isOpen(r)&&r.verifiedAt?(V.p.inf===r.id?infoBox(b,r):`<button type="button" class="block mt-1.5 text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-200" data-act="minfo" data-arg="${esc(r.id)}">${ic('id-card')} 응급 정보 보기 (담당자)</button>`):''}</td>
+      <td class="${TD}"><div class="flex flex-wrap items-center gap-1.5">${badge(r)}<b class="text-white">${STATUS[r.status]}</b></div>${escalated(r)?'<span class="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded bg-red-500/25 text-red-200">재알림: 옆 구역·팀장</span> ':''}${r.sms119At?'<span class="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">119 문자(시연)</span>':''}</td>
+      <td class="${TD} tabular-nums font-semibold text-white" data-since="${+r.createdAt||0}" data-stop="${+end||''}">${fmt((end||now)-r.createdAt)}</td></tr>`; };
   return `<div class="min-h-[100dvh] max-w-6xl mx-auto flex flex-col">${dhdr('응급처치실 모니터','<span class="shrink-0 text-xs font-semibold text-slate-400">응급 정보 담당자 화면</span>',n?'bg-red-500':'')}
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
-    <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-extrabold text-white">진행 중</h1><span class="text-4xl font-extrabold tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
+    <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-bold text-white">진행 중</h1><span class="text-4xl font-bold tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
     <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-white">${ic('location-dot','text-red-400')} 호출 위치</b>
       <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음·모르겠음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
       ${venueMap(all.filter(isOpen))}</div>
     ${all.length?`<div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-800/60"><table class="w-full min-w-[680px] border-collapse text-base">
       <thead><tr>${['접수','위치','반응','팔찌 좌석','상태','경과'].map(h=>`<th class="text-left text-xs font-semibold text-slate-400 px-3 py-2.5 border-b border-slate-700 bg-slate-900/60">${h}</th>`).join('')}</tr></thead>
       <tbody>${all.map(row).join('')}</tbody></table></div>`
-    :'<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 text-center"><div class="text-xl font-bold text-white">호출 없음</div><p class="text-sm text-slate-400 mt-1">관객이 팔찌 QR로 호출하면 여기에 바로 뜹니다.</p></div>'}
+    :'<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 text-center"><div class="text-xl font-semibold text-white">호출 없음</div><p class="text-sm text-slate-400 mt-1">관객이 팔찌 QR로 호출하면 여기에 바로 뜹니다.</p></div>'}
     <div class="flex flex-wrap justify-center gap-3">${resetBtn('dark')}<button class="text-sm text-slate-400 underline underline-offset-4 py-2 px-4" data-act="toHome">QR 화면으로 돌아가기</button></div>${foot}
   </div></div>`;
 },
@@ -649,7 +649,7 @@ CLOSED(p){ return `<div class="${COL}"><div class="flex-1 flex flex-col items-ce
 RESET(p){ return `<div class="${COL}">${lhdr('발표자',pill('초기화','text-slate-500 bg-slate-100'))}
   <div class="flex-1 p-6 flex flex-col gap-5 safe-b">
     <div class="text-center mt-4"><div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-200 text-brand mx-auto flex items-center justify-center text-2xl mb-3">${ic('rotate-left')}</div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">시연 데이터를 처음 상태로 되돌립니다</h1>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">시연 데이터를 처음 상태로 되돌립니다</h1>
       <p class="text-sm text-slate-600 mt-2 leading-relaxed">호출을 모두 지우고, 팔찌 0001은 좌석 팔찌 예시, 0002는 좌석 없는 재발급 예비 팔찌로 돌립니다. 이 기기의 스태프 기억도 지웁니다.</p></div>
     <button class="${BTN_RED}" data-act="reset">${p.confirm?'한 번 더 누르면 초기화돼요':'초기화'}</button>${foot}
   </div></div>`; }
@@ -698,7 +698,7 @@ function resetBtn(tone){
   const cls=tone==='dark'
     ? (c?'bg-red-600 text-white':'bg-slate-800 text-slate-300 border border-slate-600')
     : (c?'bg-red-600 text-white':'bg-white text-slate-600 border-2 border-slate-200');
-  return `<button class="${cls} self-center min-h-[44px] px-5 rounded-xl text-sm font-bold flex items-center gap-2" data-act="reset">${ic('rotate-left')} ${c?'한 번 더 누르면 호출·좌석 배정이 모두 지워져요':'시연 데이터 초기화'}</button>`;
+  return `<button class="${cls} self-center min-h-[44px] px-5 rounded-xl text-sm font-semibold flex items-center gap-2" data-act="reset">${ic('rotate-left')} ${c?'한 번 더 누르면 호출·좌석 배정이 모두 지워져요':'시연 데이터 초기화'}</button>`;
 }
 
 // ===== 그리기 =====
@@ -721,16 +721,16 @@ function smsModal(r){
   return `<div class="fixed inset-0 z-20 bg-black/60 backdrop-blur-[2px] flex items-end" role="dialog" aria-modal="true" aria-label="119 문자 신고">
   <div class="w-full max-w-[480px] mx-auto bg-white text-slate-900 rounded-t-[32px] p-5 shadow-2xl max-h-[92dvh] overflow-y-auto safe-b">
     <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
-    <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100"><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">${ic('comment-sms')}</span><h2 class="text-lg font-bold">119 문자 신고 <span class="text-xs font-bold text-slate-400">(보조 · 위치는 자동으로 안 가서 본문에 채움)</span></h2></div>
+    <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100"><div class="flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm">${ic('comment-sms')}</span><h2 class="text-lg font-semibold">119 문자 신고 <span class="text-xs font-semibold text-slate-400">(보조 · 위치는 자동으로 안 가서 본문에 채움)</span></h2></div>
       <span class="shrink-0 text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">확인 후 보내기</span></div>
-    <button class="w-full min-h-[52px] bg-brand hover:bg-[#A90D26] active:scale-[0.98] text-white font-bold text-base rounded-xl shadow-md flex items-center justify-center gap-2 mb-3" data-act="call119">${ic('phone')} 119 전화하기 (통화 우선)</button>
+    <button class="w-full min-h-[52px] bg-brand hover:bg-[#A90D26] active:scale-[0.98] text-white font-semibold text-base rounded-xl shadow-md flex items-center justify-center gap-2 mb-3" data-act="call119">${ic('phone')} 119 전화하기 (통화 우선)</button>
     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3">
-      <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-bold text-slate-700 flex items-center gap-1">${ic('envelope-open-text','text-slate-400')} 119 문자 본문</span><span class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">자동 입력됨</span></div>
+      <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-semibold text-slate-700 flex items-center gap-1">${ic('envelope-open-text','text-slate-400')} 119 문자 본문</span><span class="text-xs font-semibold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">자동 입력됨</span></div>
       <pre class="whitespace-pre-wrap break-words text-sm text-slate-800 leading-relaxed bg-white p-3 rounded-lg border border-slate-200 select-all m-0" style="font-family:inherit">${esc(body)}</pre>
-      ${noResp(r)?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-[10px]')} 통화가 우선이에요. 시끄러워 통화가 어려울 때만 쓰세요</p>`:''}</div>
-    <div class="space-y-2">${r.sms119At?`<div class="w-full min-h-[52px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 px-3 text-center">${ic('circle-check')} 시연용: 실제로 보내지 않았습니다 · ${clock(r.sms119At)}</div>`
-      :`<button class="w-full min-h-[52px] bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-base rounded-xl shadow-md flex items-center justify-center gap-1.5" data-act="sendSms">${ic('paper-plane','text-sm')} 보내기</button>`}
-      <button class="w-full min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm rounded-xl" data-act="closeSms">닫기</button></div>
+      ${noResp(r)?`<p class="text-xs text-red-600 font-medium mt-1.5 flex items-center gap-1">${ic('triangle-exclamation','text-xs')} 통화가 우선이에요. 시끄러워 통화가 어려울 때만 쓰세요</p>`:''}</div>
+    <div class="space-y-2">${r.sms119At?`<div class="w-full min-h-[52px] bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold text-sm rounded-xl flex items-center justify-center gap-1.5 px-3 text-center">${ic('circle-check')} 시연용: 실제로 보내지 않았습니다 · ${clock(r.sms119At)}</div>`
+      :`<button class="w-full min-h-[52px] bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-base rounded-xl shadow-md flex items-center justify-center gap-1.5" data-act="sendSms">${ic('paper-plane','text-sm')} 보내기</button>`}
+      <button class="w-full min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm rounded-xl" data-act="closeSms">닫기</button></div>
   </div></div>`;
 }
 function tick(){
