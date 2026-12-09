@@ -250,9 +250,9 @@ async function resetAll(){
 }
 
 // ===== 호출 도우미 =====
-const noResp = r => r.consciousness==='없음'||r.consciousness==='모르겠음'; // 반응 없음·모르겠음: 호출자에게 119·가슴압박 안내
+const noResp = r => r.consciousness==='없음'||r.consciousness==='모르겠음'; // 반응 없음/모르겠음: 호출자에게 119·가슴압박 안내
 const isOpen = r => r.status!=='closed' && r.status!=='cancelled';
-const openReports = () => Object.values(S.reports).filter(isOpen).sort((a,b)=>(noResp(b)-noResp(a))||(b.createdAt-a.createdAt)); // 반응 없음·모르겠음 먼저
+const openReports = () => Object.values(S.reports).filter(isOpen).sort((a,b)=>(noResp(b)-noResp(a))||(b.createdAt-a.createdAt)); // 반응 없음/모르겠음 먼저
 const allReports = () => Object.values(S.reports).sort((a,b)=>(isOpen(b)-isOpen(a))||(b.createdAt-a.createdAt));
 // v1.8(12-08): 좌석은 모든 팔찌에 자동 연결(동의 없음, 개인정보 보호법 제15조 제1항 제5·6호). 이름·연락처·건강정보는 원하는 사람만 선택 등록
 const hasSeat = b => !!(b&&b.registered&&b.zoneId);
@@ -637,7 +637,7 @@ M1(){
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
     <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-bold text-white">진행 중</h1><span class="text-4xl font-bold tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
     <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-white">${ic('location-dot','text-red-400')} 호출 위치</b>
-      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음·모르겠음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
+      <span class="text-xs text-slate-400 flex gap-3"><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 mr-1"></span>반응 없음/모르겠음</span><span><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1"></span>그 외</span></span></div>
       ${venueMap(all.filter(isOpen))}</div>
     ${all.length?`<div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-800/60"><table class="w-full min-w-[680px] border-collapse text-base">
       <thead><tr>${['접수','위치','반응','팔찌 좌석','상태','경과'].map(h=>`<th class="text-left text-xs font-semibold text-slate-400 px-3 py-2.5 border-b border-slate-700 bg-slate-900/60">${h}</th>`).join('')}</tr></thead>
