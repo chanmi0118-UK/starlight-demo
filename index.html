@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>응급 호출 팔찌 시연</title>
+<meta name="description" content="공연장 관객이 팔찌 QR을 찍으면 응급처치 인력이 그 자리로 오는 호출 서비스의 시연 화면입니다.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script>window.tailwind&&(tailwind.config={theme:{extend:{colors:{brand:'#C8102E'}}}});</script>
+<script>window.tailwind&&(tailwind.config={theme:{extend:{colors:{brand:'#C8102E',slate:{50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a1a1aa',500:'#71717a',600:'#52525b',700:'#3f3f46',800:'#27272a',900:'#18181b',950:'#09090b'}}}}});</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -23,26 +24,27 @@ const FIREBASE_CONFIG = {
 };
 </script>
 <style>
+html,body{overflow-x:clip}
 /* 화면 모양은 Tailwind 클래스(시연화면/등록화면.html·호출화면.html과 같은 언어). 여기에는 클래스로 못 쓰는 것만 둔다 */
-body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:#fff;color:#0f172a;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;color-scheme:light}
-body.dark{background:#0f172a;color:#fff;color-scheme:dark}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:#fff;color:#18181b;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;color-scheme:light}
+body.dark{background:#18181b;color:#fff;color-scheme:dark}
 body.flash{animation:flash .5s 3}
 @keyframes flash{50%{box-shadow:inset 0 0 0 10px #ef4444}}
-@keyframes pulse-ring{0%{transform:scale(.96);box-shadow:0 0 0 0 rgba(200,16,46,.6)}70%{transform:scale(1.02);box-shadow:0 0 0 18px rgba(200,16,46,0)}100%{transform:scale(.96);box-shadow:0 0 0 0 rgba(200,16,46,0)}}
-.emergency-pulse{animation:pulse-ring 2s infinite cubic-bezier(.4,0,.6,1)}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(200,16,46,.35)}70%{box-shadow:0 0 0 12px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.emergency-pulse{animation:pulse-ring 2.4s infinite cubic-bezier(.22,1,.36,1)}
 .emergency-pulse:disabled{animation:none}
 @media (prefers-reduced-motion:reduce){body.flash,.emergency-pulse{animation:none}}
 button:focus-visible,input:focus-visible{outline:3px solid #C8102E;outline-offset:2px}
 /* 리디자인: 밝은 화면의 옅은 회색 글자 대비 4.5:1 이상 (어두운 블록 안은 그대로) */
-body:not(.dark) .text-slate-400{color:#64748b}
-body:not(.dark) :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-black) .text-slate-400{color:#94a3b8}
+body:not(.dark) .text-slate-400{color:#71717a}
+body:not(.dark) :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-black) .text-slate-400{color:#a1a1aa}
 .safe-b{padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))}
 .qr{background:#fff;padding:8px;border-radius:12px}
 .qr img,.qr canvas{display:block;width:180px;max-width:100%;height:auto}
 tr.done td{opacity:.45}
 tr.new td{background:rgba(239,68,68,.15)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 25px -10px rgba(0,0,0,.4)}
-body.dark .toast{background:#fff;color:#0f172a}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#18181b;color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;z-index:30;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 25px -10px rgba(0,0,0,.4)}
+body.dark .toast{background:#fff;color:#18181b}
 </style>
 
 </head><body>
@@ -56,8 +58,8 @@ body.dark .toast{background:#fff;color:#0f172a}
   <div style="position:relative;width:min(80vw,360px);aspect-ratio:1;border-radius:20px;overflow:hidden;border:4px solid #10b981">
     <video id="scan-video" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
   </div>
-  <p id="scan-msg" style="color:#cbd5e1;font-size:14px;text-align:center">카메라를 켜는 중…</p>
-  <button data-act="scanClose" style="min-height:52px;padding:0 28px;border-radius:14px;background:#334155;color:#fff;font-weight:800;font-size:16px;border:0">닫기</button>
+  <p id="scan-msg" style="color:#d4d4d8;font-size:14px;text-align:center">카메라를 켜는 중…</p>
+  <button data-act="scanClose" style="min-height:52px;padding:0 28px;border-radius:14px;background:#3f3f46;color:#fff;font-weight:800;font-size:16px;border:0">닫기</button>
 </div>
 <div id="toast" class="toast" hidden></div>
 
@@ -128,26 +130,26 @@ function venueMap(reps, mini){
   const hot=reps.map(r=>({...locOf(r),c:noResp(r)?'#ef4444':'#f59e0b',lab:r.locationLabel})).filter(x=>x.zone), tags=[];
   const seatXY=(z,b,row,s)=>{ const B=MAPB[z]; return [BLK[b]+14+(s-1)*((BW-28)/(SEATS-1)), B.y+22+(row-1)*((B.h-32)/((B.rows-1)||1))]; };
   const dot=(x,y,c,big)=>`<circle class="ring" cx="${x}" cy="${y}" r="${big?9:6}" fill="none" stroke="${c}" stroke-width="3"/><circle class="blink" cx="${x}" cy="${y}" r="${big?9:6}" fill="${c}"/>`;
-  let s=`<rect x="300" y="10" width="400" height="40" rx="8" fill="#334155"/><text x="500" y="36" text-anchor="middle" fill="#cbd5e1" font-size="17" font-weight="700">무대</text>
+  let s=`<rect x="300" y="10" width="400" height="40" rx="8" fill="#3f3f46"/><text x="500" y="36" text-anchor="middle" fill="#d4d4d8" font-size="17" font-weight="700">무대</text>
     <rect x="482" y="70" width="36" height="150" fill="none" stroke="#10b981" stroke-dasharray="5 5"/><text x="500" y="240" text-anchor="middle" fill="#6ee7b7" font-size="12">중앙 비상 대피 통로</text>`;
   ['STAND-A','STAND-B','STAND-C','STAND-D'].forEach(z=>{ const B=MAPB[z], h=hot.filter(x=>x.zone===z);
-    s+=`<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="10" fill="#1e293b" stroke="#475569"/>`;
+    s+=`<rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="10" fill="#27272a" stroke="#52525b"/>`;
     h.forEach(x=>{ const i={앞:0,중간:1,뒤:2}[x.pos]; const y=i==null?B.y:B.y+i*B.h/3, hh=i==null?B.h:B.h/3;
       s+=`<rect class="blink" x="${B.x}" y="${y}" width="${B.w}" height="${hh}" rx="10" fill="${x.c}" fill-opacity=".45" stroke="${x.c}" stroke-width="3"/>`; tags.push([B.x+B.w/2,y+hh/2,x]); });
-    s+=`<text x="${B.x+B.w/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800">${B.t}</text>`;
-    if(!mini) [1,2].forEach(k=>s+=`<line x1="${B.x+8}" x2="${B.x+B.w-8}" y1="${B.y+k*B.h/3}" y2="${B.y+k*B.h/3}" stroke="#334155" stroke-dasharray="3 4"/>`); });
+    s+=`<text x="${B.x+B.w/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#e4e4e7" font-size="18" font-weight="800">${B.t}</text>`;
+    if(!mini) [1,2].forEach(k=>s+=`<line x1="${B.x+8}" x2="${B.x+B.w-8}" y1="${B.y+k*B.h/3}" y2="${B.y+k*B.h/3}" stroke="#3f3f46" stroke-dasharray="3 4"/>`); });
   ['SEAT-1F','SEAT-2F'].forEach(z=>{ const B=MAPB[z], h=hot.filter(x=>x.zone===z);
-    s+=`<text x="60" y="${B.y-8}" fill="#94a3b8" font-size="13" font-weight="700">${B.t}</text>`;
+    s+=`<text x="60" y="${B.y-8}" fill="#a1a1aa" font-size="13" font-weight="700">${B.t}</text>`;
     Object.keys(BLK).forEach(b=>{ const lit=h.filter(x=>x.blk===b), whole=h.some(x=>!x.blk);
-      s+=`<rect x="${BLK[b]}" y="${B.y}" width="${BW}" height="${B.h}" rx="8" fill="#1e293b" stroke="#475569"/>`;
+      s+=`<rect x="${BLK[b]}" y="${B.y}" width="${BW}" height="${B.h}" rx="8" fill="#27272a" stroke="#52525b"/>`;
       if(whole) s+=`<rect class="blink" x="${BLK[b]}" y="${B.y}" width="${BW}" height="${B.h}" rx="8" fill="${h.find(x=>!x.blk).c}" fill-opacity=".35" stroke="${h.find(x=>!x.blk).c}" stroke-width="3"/>`;
       if(whole&&b==='B') tags.push([500,B.y+B.h/2,{...h.find(x=>!x.blk),lab:h.find(x=>!x.blk).lab+' (좌석 번호 모름)'}]);
       if(mini){ if(lit.length) s+=`<rect x="${BLK[b]}" y="${B.y}" width="${BW}" height="${B.h}" rx="8" fill="${lit[0].c}" fill-opacity=".25" stroke="${lit[0].c}" stroke-width="3"/>`;
-        s+=`<text x="${BLK[b]+BW/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#cbd5e1" font-size="17" font-weight="700">${b}구역</text>`; }
-      else{ for(let r=1;r<=B.rows;r++) for(let k=1;k<=SEATS;k++){ const [x,y]=seatXY(z,b,r,k); s+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#475569"/>`; }
-        s+=`<text x="${BLK[b]+6}" y="${B.y+14}" fill="#94a3b8" font-size="11" font-weight="700">${b}구역</text>`;
-        if(b==='A') for(let r=1;r<=B.rows;r++){ const [,y]=seatXY(z,b,r,1); s+=`<text x="${BLK.A-6}" y="${y+4}" text-anchor="end" fill="#64748b" font-size="10">${r}열</text>`; }
-        [1,4,8,12,16].forEach(k=>{ const [x]=seatXY(z,b,1,k); s+=`<text x="${x}" y="${B.y+B.h+12}" text-anchor="middle" fill="#64748b" font-size="10">${k}</text>`; }); }
+        s+=`<text x="${BLK[b]+BW/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#d4d4d8" font-size="17" font-weight="700">${b}구역</text>`; }
+      else{ for(let r=1;r<=B.rows;r++) for(let k=1;k<=SEATS;k++){ const [x,y]=seatXY(z,b,r,k); s+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#52525b"/>`; }
+        s+=`<text x="${BLK[b]+6}" y="${B.y+14}" fill="#a1a1aa" font-size="11" font-weight="700">${b}구역</text>`;
+        if(b==='A') for(let r=1;r<=B.rows;r++){ const [,y]=seatXY(z,b,r,1); s+=`<text x="${BLK.A-6}" y="${y+4}" text-anchor="end" fill="#71717a" font-size="10">${r}열</text>`; }
+        [1,4,8,12,16].forEach(k=>{ const [x]=seatXY(z,b,1,k); s+=`<text x="${x}" y="${B.y+B.h+12}" text-anchor="middle" fill="#71717a" font-size="10">${k}</text>`; }); }
       lit.forEach(x=>{ const [px,py]=seatXY(z,b,x.row,x.seat); s+=dot(px,py,x.c,mini); tags.push([px,py,x]);
         if(!mini) s+=`<line x1="${BLK[b]}" x2="${BLK[b]+BW}" y1="${py}" y2="${py}" stroke="${x.c}" stroke-opacity=".5"/><line x1="${px}" x2="${px}" y1="${B.y}" y2="${B.y+B.h}" stroke="${x.c}" stroke-opacity=".5"/>`; }); }); });
   // 불이 켜진 곳 위에 위치 이름표 (모니터)
@@ -292,7 +294,7 @@ function loginScreen(s){ const mon=s==='M1';
       <p class="text-sm text-slate-400 mt-2 leading-relaxed">호출 위치가 보이는 화면이라 로그인이 필요해요.<br>근무 시작 때 한 번만 하면 그날 근무가 끝날 때까지 유지돼요.</p></div>
     <input type="text" id="login-code" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="근무 코드" aria-label="근무 코드" onkeydown="if(event.key==='Enter')ACT.login()" class="w-full h-14 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-2xl tracking-[0.3em] placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-base">
     <button class="w-full min-h-[56px] rounded-2xl bg-brand hover:bg-[#A90D26] text-white font-semibold text-base" data-act="login">${ic('right-to-bracket')} 로그인</button>
-    <p class="text-xs text-slate-500 text-center leading-relaxed">${mon?'응급처치실 모니터(응급 정보 열람)는 담당자 코드만 · ':''}시연용 코드: 단기 스태프 <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b> · 팀장·정규 <b class="text-slate-300 tracking-widest">${LEAD_CODE}</b><br>(팀장·정규만 「보이는 모습별 간단 도움」이 보여요)<br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
+    <p class="text-xs text-slate-400 text-center leading-relaxed">${mon?'응급처치실 모니터(응급 정보 열람)는 담당자 코드만 · ':''}시연용 코드: 단기 스태프 <b class="text-slate-300 tracking-widest">${LOGIN_CODE}</b> · 팀장·정규 <b class="text-slate-300 tracking-widest">${LEAD_CODE}</b><br>(팀장·정규만 「보이는 모습별 간단 도움」이 보여요)<br>실제 운영은 스태프 개인 계정 로그인, 열람 기록, 근무 종료 시 권한 삭제</p>${foot}
   </div></div>`; }
 // 밝은 화면 선택 버튼 (aria-pressed 유지)
 const chip = (on,act,arg,label,warn) => `<button type="button" aria-pressed="${on}" data-act="${act}" data-arg="${esc(arg)}" class="min-h-[44px] px-3 rounded-xl text-sm border-2 flex items-center justify-center gap-1.5 transition-colors ${on?'font-semibold border-brand bg-red-50 text-brand shadow-sm':'font-medium border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}">${on?ic(warn?'triangle-exclamation':'check','text-[11px]'):''}${esc(label)}</button>`;
