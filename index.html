@@ -199,6 +199,9 @@ const seedBand = id => Object.assign({registered:false,zoneId:null,seatDetail:''
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ms => { const s=Math.max(0,Math.floor(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const GOLD=240000; // 심정지 골든타임 4분 (질병관리청). 쓰러진 시각은 모르므로 접수부터 셈
+const goldTxt=(ms,end)=>end?(ms<GOLD?'골든타임 4분 안 도착':'골든타임 4분 넘겨 도착'):(ms<GOLD?'골든타임 4분까지 '+fmt(GOLD-ms):'골든타임 4분 넘김');
+const gold=(r,end)=>{ const ms=(end||Date.now())-r.createdAt; return `<span class="block text-xs font-semibold mt-1 tabular-nums ${ms<GOLD?'text-amber-300':'text-red-300'}" title="접수부터 셈" data-gold="${+r.createdAt||0}" data-stop="${+end||''}">${goldTxt(ms,end)}</span>`; };
 const clock = t => t ? new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}) : '';
 const mem = {};
 // 한 화면 시연(showcase.html): 화면마다 역할 기억을 따로 둔다 (?ns=r|s|m). 없으면 기존과 같음
@@ -540,7 +543,7 @@ S1(){
   const card=r=>{ const u=noResp(r);
     return `<div class="bg-slate-800/90 ${u?'border-2 border-red-500/70':'border border-slate-700'} rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">${badge(r)}<span class="text-xs text-slate-400 font-semibold tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과</span></div>
-      <div class="text-lg font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>
+      <div class="text-lg font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}${gold(r)}</div>
       <div class="flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}<span class="text-xs text-slate-400">${src(r)} · ${STATUS[r.status]}</span></div>
       ${escNote(r)}
       <button class="w-full min-h-[52px] rounded-xl font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-colors ${u?'bg-brand text-white shadow-lg':'bg-amber-400 text-slate-900'}" data-act="dispatch" data-arg="${esc(r.id)}">${ic('person-running')} ${r.status==='received'?'출동':'출동 화면 열기'}</button></div>`; };
@@ -565,7 +568,7 @@ S2(p){
       :`<div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-semibold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">AED·구급상자 함께 출동</span></div>`}
     ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-4 flex items-center gap-2 font-semibold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-4"><p class="font-semibold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-semibold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
-      <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}</div>
+      <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}${gold(r)}</div>
       <div class="text-xl font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>${prankNote(r)}
       <div class="mt-3 rounded-xl bg-slate-900/70 border border-slate-700 p-2">${venueMap([r],true)}</div>
       <div class="mt-3 pt-3 border-t border-slate-700/80 flex flex-wrap items-center gap-2">${stChip('반응',r.consciousness)}</div></div>
@@ -641,7 +644,7 @@ M1(){
       <td class="${TD}"><div class="flex flex-col items-start gap-1">${stChip('반응',r.consciousness)}</div></td>
       <td class="${TD}">${hasSeat(b)?'<span class="text-sm text-slate-200">'+esc(seatLabel(b))+'</span>':'<span class="text-sm text-slate-400">좌석 없음</span>'}${b&&b.info&&isOpen(r)&&!r.verifiedAt?`<span class="block mt-1.5 text-xs font-semibold px-2 py-1 rounded bg-slate-700/60 text-slate-300">${ic('lock')} 응급 정보 잠김 · 스태프가 환자 팔찌를 찍으면 열림</span>`:''}${b&&b.info&&isOpen(r)&&r.verifiedAt?(V.p.inf===r.id?infoBox(b,r):`<button type="button" class="block mt-1.5 text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-200" data-act="minfo" data-arg="${esc(r.id)}">${ic('id-card')} 응급 정보 보기 (담당자)</button>`):''}</td>
       <td class="${TD}"><div class="flex flex-wrap items-center gap-1.5">${badge(r)}<b class="text-white">${STATUS[r.status]}</b></div>${escalated(r)?'<span class="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded bg-red-500/25 text-red-200">재알림: 옆 구역·팀장</span> ':''}${r.sms119At?'<span class="inline-block mt-1.5 text-xs font-semibold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">119 문자(시연)</span>':''}</td>
-      <td class="${TD} tabular-nums font-semibold text-white" data-since="${+r.createdAt||0}" data-stop="${+end||''}">${fmt((end||now)-r.createdAt)}</td></tr>`; };
+      <td class="${TD} tabular-nums font-semibold text-white"><span data-since="${+r.createdAt||0}" data-stop="${+end||''}">${fmt((end||now)-r.createdAt)}</span>${r.cancelledAt?'':gold(r,end)}</td></tr>`; };
   return `<div class="min-h-[100dvh] max-w-6xl mx-auto flex flex-col">${dhdr('응급처치실 모니터','<span class="shrink-0 text-xs font-semibold text-slate-400">응급 정보 담당자 화면</span>',n?'bg-red-500':'')}
   <div class="flex-1 p-5 sm:p-8 flex flex-col gap-5 safe-b">
     <div class="flex items-baseline gap-3"><h1 class="text-2xl sm:text-3xl font-bold text-white">진행 중</h1><span class="text-4xl font-bold tabular-nums ${n?'text-red-400':'text-slate-500'}">${n}건</span></div>
@@ -747,6 +750,7 @@ function smsModal(r){
 function tick(){
   const now=Date.now();
   document.querySelectorAll('[data-since]').forEach(el=>{ const stop=+el.dataset.stop||0; el.textContent=fmt((stop||now)-(+el.dataset.since)); });
+  document.querySelectorAll('[data-gold]').forEach(el=>{ const stop=+el.dataset.stop||0, ms=(stop||now)-(+el.dataset.gold); el.textContent=goldTxt(ms,stop); el.classList.toggle('text-red-300',ms>=GOLD); el.classList.toggle('text-amber-300',ms<GOLD); });
   document.querySelectorAll('[data-until]').forEach(el=>{ const left=+el.dataset.until-now; if(left<=0) el.remove(); else (el.querySelector('[data-cd]')||el).textContent=L('실수로 눌렀어요 ({0}초 안에 취소)',Math.ceil(left/1000)); });
 }
 let sec=0, escSeen=new Set(); setInterval(()=>{ tick(); if(V.s==='M1'&&++sec%3===0) render();
