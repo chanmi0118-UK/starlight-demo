@@ -130,6 +130,7 @@ function venueMap(reps, mini){
   const hot=reps.map(r=>({...locOf(r),c:noResp(r)?'#ef4444':'#f59e0b',lab:r.locationLabel})).filter(x=>x.zone), tags=[];
   const seatXY=(z,b,row,s)=>{ const B=MAPB[z]; return [BLK[b]+14+(s-1)*((BW-28)/(SEATS-1)), B.y+22+(row-1)*((B.h-32)/((B.rows-1)||1))]; };
   const dot=(x,y,c,big)=>`<circle class="ring" cx="${x}" cy="${y}" r="${big?9:6}" fill="none" stroke="${c}" stroke-width="3"/><circle class="blink" cx="${x}" cy="${y}" r="${big?9:6}" fill="${c}"/>`;
+  const qr=(x,y)=>`<g><rect x="${x}" y="${y}" width="15" height="15" rx="2" fill="#e4e4e7"/><rect x="${x+2}" y="${y+2}" width="4" height="4" fill="#18181b"/><rect x="${x+9}" y="${y+2}" width="4" height="4" fill="#18181b"/><rect x="${x+2}" y="${y+9}" width="4" height="4" fill="#18181b"/><rect x="${x+9}" y="${y+9}" width="2" height="2" fill="#18181b"/></g>`;
   let s=`<rect x="300" y="10" width="400" height="40" rx="8" fill="#3f3f46"/><text x="500" y="36" text-anchor="middle" fill="#d4d4d8" font-size="17" font-weight="700">무대</text>
     <rect x="482" y="70" width="36" height="150" fill="none" stroke="#10b981" stroke-dasharray="5 5"/><text x="500" y="240" text-anchor="middle" fill="#6ee7b7" font-size="12">중앙 비상 대피 통로</text>`;
   ['STAND-A','STAND-B','STAND-C','STAND-D'].forEach(z=>{ const B=MAPB[z], h=hot.filter(x=>x.zone===z);
@@ -137,6 +138,7 @@ function venueMap(reps, mini){
     h.forEach(x=>{ const i={앞:0,중간:1,뒤:2}[x.pos]; const y=i==null?B.y:B.y+i*B.h/3, hh=i==null?B.h:B.h/3;
       s+=`<rect class="blink" x="${B.x}" y="${y}" width="${B.w}" height="${hh}" rx="10" fill="${x.c}" fill-opacity=".45" stroke="${x.c}" stroke-width="3"/>`; tags.push([B.x+B.w/2,y+hh/2,x]); });
     s+=`<text x="${B.x+B.w/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#e4e4e7" font-size="18" font-weight="800">${B.t}</text>`;
+    if(!mini) s+=qr(B.x+B.w-21,B.y+6);
     if(!mini) [1,2].forEach(k=>s+=`<line x1="${B.x+8}" x2="${B.x+B.w-8}" y1="${B.y+k*B.h/3}" y2="${B.y+k*B.h/3}" stroke="#3f3f46" stroke-dasharray="3 4"/>`); });
   ['SEAT-1F','SEAT-2F'].forEach(z=>{ const B=MAPB[z], h=hot.filter(x=>x.zone===z);
     s+=`<text x="60" y="${B.y-8}" fill="#a1a1aa" font-size="13" font-weight="700">${B.t}</text>`;
@@ -147,11 +149,17 @@ function venueMap(reps, mini){
       if(mini){ if(lit.length) s+=`<rect x="${BLK[b]}" y="${B.y}" width="${BW}" height="${B.h}" rx="8" fill="${lit[0].c}" fill-opacity=".25" stroke="${lit[0].c}" stroke-width="3"/>`;
         s+=`<text x="${BLK[b]+BW/2}" y="${B.y+B.h/2+6}" text-anchor="middle" fill="#d4d4d8" font-size="17" font-weight="700">${b}구역</text>`; }
       else{ for(let r=1;r<=B.rows;r++) for(let k=1;k<=SEATS;k++){ const [x,y]=seatXY(z,b,r,k); s+=`<circle cx="${x}" cy="${y}" r="3.6" fill="#52525b"/>`; }
-        s+=`<text x="${BLK[b]+6}" y="${B.y+14}" fill="#a1a1aa" font-size="11" font-weight="700">${b}구역</text>`;
+        s+=`<text x="${BLK[b]+6}" y="${B.y+14}" fill="#a1a1aa" font-size="11" font-weight="700">${b}구역</text>`; s+=qr(BLK[b]+BW-19,B.y+2);
         if(b==='A') for(let r=1;r<=B.rows;r++){ const [,y]=seatXY(z,b,r,1); s+=`<text x="${BLK.A-6}" y="${y+4}" text-anchor="end" fill="#71717a" font-size="10">${r}열</text>`; }
         [1,4,8,12,16].forEach(k=>{ const [x]=seatXY(z,b,1,k); s+=`<text x="${x}" y="${B.y+B.h+12}" text-anchor="middle" fill="#71717a" font-size="10">${k}</text>`; }); }
       lit.forEach(x=>{ const [px,py]=seatXY(z,b,x.row,x.seat); s+=dot(px,py,x.c,mini); tags.push([px,py,x]);
         if(!mini) s+=`<line x1="${BLK[b]}" x2="${BLK[b]+BW}" y1="${py}" y2="${py}" stroke="${x.c}" stroke-opacity=".5"/><line x1="${px}" x2="${px}" y1="${B.y}" y2="${B.y+B.h}" stroke="${x.c}" stroke-opacity=".5"/>`; }); }); });
+  // 응급처치실 → 환자 자리 이동 경로: 스탠딩은 중앙 비상 대피 통로로, 지정석은 옆 통로에서 그 열로
+  if(tags.length){ s+=`<defs><marker id="arr${mini?'m':''}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f87171"/></marker></defs>`;
+    if(mini) s+=`<path d="M972 312 l10 10 -10 10 -10 -10z" fill="#3b82f6"/>`;
+    tags.forEach(([x,y])=>{ const end=x+(x<500?-12:12), stand=y<=MAPB['STAND-A'].y+MAPB['STAND-A'].h;
+      const pts=stand?[[962,322],[952,322],[952,250],[500,250],[500,y],[end,y]]:[[962,322],[952,322],[952,y],[x+12,y]];
+      s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#f87171" stroke-width="${mini?5:3}" stroke-dasharray="${mini?'12 8':'8 6'}" stroke-linejoin="round" marker-end="url(#arr${mini?'m':''})"/>`; }); }
   // 불이 켜진 곳 위에 위치 이름표 (모니터)
   if(!mini) tags.forEach(([x,y,o])=>{ const w=o.lab.length*14+24, tx=Math.min(Math.max(x-w/2,4),996-w), ty=Math.max(y-46,2);
     s+=`<g><rect x="${tx}" y="${ty}" width="${w}" height="28" rx="14" fill="${o.c}"/><text x="${tx+w/2}" y="${ty+19}" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">${esc(o.lab)}</text></g>`; });
@@ -160,9 +168,10 @@ function venueMap(reps, mini){
     s+=`<path d="M972 312 l10 10 -10 10 -10 -10z" fill="#3b82f6"/><text x="972" y="348" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">처치실</text>`;
     s+=`<path d="M972 452 l10 10 -10 10 -10 -10z" fill="none" stroke="#3b82f6" stroke-width="3"/><text x="972" y="488" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">예비</text>`;
     s+=`<circle cx="972" cy="145" r="9" fill="#22c55e"/><text x="972" y="170" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">원래</text>`;
-    s+=`<text x="60" y="548" font-size="13" font-weight="700"><tspan fill="#93c5fd">◆ 응급처치실 AED (1층, 출동용)</tspan><tspan fill="#93c5fd" dx="18">◇ 예비 AED (2층 입구, 팀장이 가져옴)</tspan><tspan fill="#86efac" dx="18">● 공연장에 원래 있던 AED (제자리, 더 가까우면 먼저)</tspan></text>`; }
+    s+=`<text x="60" y="548" font-size="13" font-weight="700"><tspan fill="#93c5fd">◆ 응급처치실 AED (1층, 출동용)</tspan><tspan fill="#93c5fd" dx="18">◇ 예비 AED (2층 입구, 팀장이 가져옴)</tspan><tspan fill="#86efac" dx="18">● 공연장에 원래 있던 AED (제자리, 더 가까우면 먼저)</tspan></text>`
+    s+=`<text x="60" y="576" font-size="13" font-weight="700"><tspan fill="#e4e4e7">▣ 구역 기둥 QR (팔찌가 안 보일 때, 응급 와이파이와 문자 호출)</tspan><tspan fill="#f87171" dx="18">┅▶ 응급처치실에서 환자 자리로 가는 길</tspan></text>`; }
   if(mini) s=s.replace(/font-size="(\d+)"/g,(m,n)=>`font-size="${Math.round(n*1.8)}"`); // 폰에서도 읽히게
-  return `<svg viewBox="0 0 1000 560" class="w-full h-auto block" role="img" aria-label="공연장 좌석도, 호출 위치 표시">${s}</svg>`;
+  return `<svg viewBox="0 0 1000 ${mini?560:590}" class="w-full h-auto block" role="img" aria-label="공연장 좌석도, 호출 위치 표시">${s}</svg>`;
 }
 
 const smsHref=(to,body)=>'sms:'+String(to).replace(/[^\d+]/g,'')+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(body);
