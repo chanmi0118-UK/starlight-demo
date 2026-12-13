@@ -348,7 +348,7 @@ HOME(p){
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">관객은 팔찌 QR을 찍으세요</h1>
         <p class="text-slate-600 text-sm sm:text-base mt-1.5 mb-4 leading-relaxed">관객 폰 카메라로 찍으면 호출 화면이 열려요. <a class="text-brand font-semibold underline" href="scenario.html">▶ 사고 대응 가상 시나리오 영상</a> <a class="text-brand font-semibold underline" href="intro.html">▶ 공연 전 사전 영상</a></p>
         <div class="grid gap-4 grid-cols-2">${cards.map(([h,t,s])=>`<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col items-center text-center gap-2">
-          <div class="qr" data-qr="${APP}?v=${LOADV}#${h}"></div><b class="text-base font-semibold text-slate-900">${t}</b><span class="text-xs text-slate-500">${s}</span></div>`).join('')}</div>
+          <div class="qr" data-qr="${APP}?v=${LOADV}#${h}"></div><b class="text-base font-semibold text-slate-900">${t}</b><span class="text-xs text-slate-500">${s}</span><a href="#${h}" class="mt-auto w-full min-h-[44px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-semibold text-sm flex items-center justify-center gap-1.5">${ic('arrow-right')} 들어가기</a></div>`).join('')}</div>
       </section>
       <aside class="bg-slate-900 text-white rounded-2xl p-5 flex flex-col gap-3 lg:sticky lg:top-20">
         <div><h2 class="text-lg font-semibold">스태프·응급처치실</h2>
