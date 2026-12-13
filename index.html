@@ -242,7 +242,7 @@ async function write(fn){ for(let i=0;i<3;i++){ try{ return await fn(); }catch(e
 // 한 좌석 = 팔찌 하나: 같은 지정석이 정해져 있던 다른 팔찌(분실한 옛 팔찌)는 좌석을 지운다
 async function releaseSeat(keep,zoneId,seat){ if(!zoneId||!seat||!ZONES[zoneId]||ZONES[zoneId].stand) return [];
   const out=[]; for(const id of BANDS){ if(id===keep) continue; const o=getBand(id);
-    if(o.registered&&o.zoneId===zoneId&&(o.seatDetail||'').trim()===seat){ await saveBand(id,{registered:false,zoneId:null,seatDetail:'',via:''}); out.push(id); } }
+    if(o.registered&&o.zoneId===zoneId&&(o.seatDetail||'').trim()===seat){ await saveBand(id,{registered:false,zoneId:null,seatDetail:'',via:'',info:null,consent:null,infoAt:null,pin:null,kid:null}); out.push(id); } }
   return out; }
 async function saveBand(id,b){
   const full=Object.assign(getBand(id),b);
@@ -563,6 +563,7 @@ S2(p){
   const r=S.reports[p.id]; if(!r||!isOpen(r)){ dset('active',null); return SCREENS.S1(); }
   const b=r.bandId?getBand(r.bandId):null, reg=hasSeat(b);
   const urgent=noResp(r);
+  const lite=!isLead()&&!urgent; // 단기 스태프·반응 있음: 위치와 반응만
   const sent=r.sms119At?`<span class="text-xs font-semibold text-emerald-300">· 보냄(시연) ${clock(r.sms119At)}</span>`:'';
   const ok=r.verifyResult?`<span class="inline-flex items-center gap-1.5 mt-2.5 text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">${ic('circle-check')} 팔찌 확인 완료 · #${esc(r.bandId)}${r.verifyResult==='변경'?' (팔찌가 달라 정보 변경)':''}</span>`:'';
   return `<div class="${COL}">${dhdr(isLead()?'팀장·정규 출동 중':'단기 스태프 출동 중',badge(r),urgent?'bg-red-500':'bg-amber-400')}
@@ -570,7 +571,8 @@ S2(p){
     <button class="self-start text-sm font-semibold text-slate-300 hover:text-white flex items-center gap-1.5" data-act="toS1">${ic('arrow-left')} 알림 목록</button>
     ${urgent?`<div class="bg-brand rounded-2xl p-4 shadow-lg border border-red-500 flex items-center gap-2.5 font-semibold text-base text-white">${ic('person-running','text-xl')}<span>환자 곁으로 → 숨 안 쉬거나 이상하게 쉬면 가슴압박 (AED는 응급처치실에서 출동)</span></div>`
       :`<div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 flex items-center justify-between gap-2"><div class="flex items-center gap-2 font-semibold text-base text-white"><span class="w-2 h-2 rounded-full bg-amber-400"></span>환자 곁으로 출동 (AED는 응급처치실에서 함께)</div><span class="text-xs text-slate-400 text-right">AED·구급상자 함께 출동</span></div>`}
-    ${r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-4 flex items-center gap-2 font-semibold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-4"><p class="font-semibold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-semibold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
+    ${lite?'':r.reporter119At?`<div class="bg-blue-500/15 border border-blue-500/50 rounded-2xl p-4 flex items-center gap-2 font-semibold text-blue-300">${ic('phone')} 호출자가 119 버튼을 눌렀어요 · ${clock(r.reporter119At)} · 도착하면 「119 불렀어요?」 다시 확인</div>`:`<div class="bg-blue-500/10 border border-blue-500/40 rounded-2xl p-4"><p class="font-semibold text-blue-200 flex items-center gap-2">${ic('phone')} 도착하면 "119 불렀어요?" 확인</p><p class="text-xs text-slate-400 mt-1">아무도 안 불렀으면 바로 119 전화 (시끄러우면 119 문자 보조)</p><button class="mt-2.5 w-full min-h-[48px] rounded-xl bg-brand hover:bg-[#A90D26] text-white font-semibold flex items-center justify-center gap-2" data-act="call119">${ic('phone')} 119 전화하기</button></div>`}
+    ${lite?'':info119(r)}
     <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
       <div class="text-xs text-slate-400 font-semibold mb-1 tabular-nums">응급 접수 <span data-since="${+r.createdAt||0}">${fmt(Date.now()-r.createdAt)}</span> 경과 · ${src(r)}${gold(r)}</div>
       <div class="text-xl font-semibold text-white leading-tight">응급 호출 · ${esc(r.locationLabel)}</div>${prankNote(r)}
@@ -579,7 +581,7 @@ S2(p){
     ${regCard(b,{urgent,help:true,extra:ok})}
     ${[].map(c=>`<div class="bg-amber-950/40 border border-amber-500/40 rounded-2xl p-4"><div class="text-sm font-semibold text-amber-300 flex items-center gap-1.5 mb-1">${ic('circle-info')} ${esc(GUIDE[c][0])}</div>
       ${GUIDE[c].slice(1).map(x=>x.startsWith('*')?`<p class="text-xs text-amber-400/90 mt-2 font-medium">${esc(x)}</p>`:`<p class="text-sm text-slate-200 leading-relaxed">${esc(x)}</p>`).join('')}</div>`).join('')}
-    ${`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-sm font-semibold border border-slate-700 flex flex-wrap items-center justify-center gap-x-1.5" data-act="sms">${ic('comment-dots')} 119 문자 (시끄러워 통화가 어려울 때) ${sent}</button>`}
+    ${lite?'':`<button class="w-full min-h-[48px] bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-sm font-semibold border border-slate-700 flex flex-wrap items-center justify-center gap-x-1.5" data-act="sms">${ic('comment-dots')} 119 문자 (시끄러워 통화가 어려울 때) ${sent}</button>`}
     <div class="${r.verifyResult?'bg-emerald-500/15 border-2 border-emerald-500/70':'bg-emerald-600/10 border-2 border-dashed border-emerald-500/60'} rounded-2xl p-4 flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">${ic(r.verifyResult?'circle-check':'id-badge')}</div>
       <div class="min-w-0"><p class="font-semibold text-white">${r.verifyResult?'도착·확인됨 '+clock(r.verifiedAt):'도착 후 환자 팔찌 찍어 확인'}</p>${r.verifyResult?'':'<p class="text-xs text-slate-400 mt-0.5">아래 버튼을 누르고 환자 팔찌의 QR을 비추세요.</p>'}</div></div>
@@ -589,7 +591,7 @@ S2(p){
       <div class="bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-amber-300 border-b border-slate-700">팀장·정규 스태프용 · 판단은 119와 응급처치실 의료 인력에게</div>
       ${cardRows(r).map(([s,t,on])=>`<div class="grid grid-cols-[88px_1fr] gap-3 px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}">
         <b class="text-sm ${on?'text-red-300':'text-slate-200'}">${s}${on?'<br><span class="inline-block mt-1 text-xs font-semibold px-1.5 py-0.5 rounded bg-red-600 text-white">이 호출</span>':''}</b><span class="text-sm ${on?'font-semibold text-white':'text-slate-300'}">${esc(t)}</span></div>${s==='반응 없음·숨 이상'?`<div class="px-3.5 py-3 border-b border-slate-700/80 ${on?'bg-red-500/15':'bg-slate-800/60'}"><div class="relative rounded-xl overflow-hidden bg-white"><div class="cpr-anim" role="img" aria-label="가슴압박 방법: 119와 AED를 소리쳐 요청, 가슴 정중앙에 깍지 낀 손바닥, 팔을 펴고 강하고 빠르게 압박"></div></div><p class="text-xs text-slate-300 mt-2">가슴 중앙(복장뼈 아래쪽 절반), 약 5cm 깊이(6cm 넘지 않게), 분당 100~120회 (그림이 누르는 박자)</p></div>`:''}`).join('')}
-      <div class="bg-red-600 text-white px-3.5 py-3 font-semibold text-sm">${HOSP}</div></div>`:''}`:`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
+      <div class="bg-red-600 text-white px-3.5 py-3 font-semibold text-sm">${HOSP}</div></div>`:''}`:lite?`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-sm text-slate-200">${ic('id-badge')} 반응 있음 호출이에요. 관객 곁에 있어 주세요. 상태 판단은 응급처치실 의료 인력이 해요</div>`:`<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4">
       <div class="text-sm font-semibold text-white mb-2.5">${ic('id-badge')} 단기 스태프는 이 순서만</div>
       ${['그 자리로 가기','「119 불렀어요?」 묻기 (안 불렀으면 바로 119)','반응이 없고 숨을 안 쉬거나 이상하게 쉬면(헐떡임 등) 가슴압박','AED가 오면 받아 주고 패드 붙이기 돕기'].map((t,k)=>`<p class="text-sm text-slate-200 flex gap-2 mt-1.5"><b class="text-amber-300">${k+1}</b><span>${t}</span></p>`).join('')}
       <p class="text-sm font-semibold text-amber-300 mt-3">관객 곁을 떠나지 말고 응급처치 인력을 부르세요</p></div>`}
@@ -731,6 +733,10 @@ function render(){
   $('modal').innerHTML=V.p.sms?smsModal(S.reports[V.p.id]):'';
   document.querySelectorAll('[data-qr]').forEach(el=>{ try{ new QRCode(el,{text:el.dataset.qr,width:320,height:320,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ el.textContent=el.dataset.qr; el.className='text-xs text-slate-500 break-all'; } });
   tick();
+}
+function info119(r){
+  const rows=[['주소','OO시 OO로 00 (시연용)'],['가까운 큰 건물','OO역'],['좌석, 구역',r.locationLabel],['반응',r.consciousness||'모름'],['한 처치',noResp(r)?'가슴압박 중, AED 출동 중':'곁에서 관찰 중, 스태프 출동 중']];
+  return `<div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4"><p class="text-sm font-semibold text-white mb-1.5">${ic('clipboard-list')} 119에 알려 줄 내용</p>${rows.map(([k,v])=>`<p class="text-sm text-slate-200 flex gap-2 mt-1"><b class="text-slate-400 w-24 shrink-0 font-semibold">${k}</b><span>${esc(v)}</span></p>`).join('')}</div>`;
 }
 function smsModal(r){
   if(!r) return '';
