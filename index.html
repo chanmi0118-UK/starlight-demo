@@ -54,7 +54,8 @@ body.dark .toast{background:#fff;color:#18181b}
 <div id="modal"></div>
 <style>#scanner:not([hidden]){display:flex}
 .blink{animation:blink 1s ease-in-out infinite}@keyframes blink{50%{opacity:.25}}
-.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}</style>
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.blink,.ring,.cpr-anim{animation:none}}</style>
 <div id="scanner" hidden style="position:fixed;inset:0;z-index:40;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px">
   <p style="color:#fff;font-weight:800;font-size:18px;text-align:center">환자 팔찌의 QR을 네모 안에 맞추세요</p>
   <div style="position:relative;width:min(80vw,360px);aspect-ratio:1;border-radius:20px;overflow:hidden;border:4px solid #10b981">
@@ -111,7 +112,7 @@ const CARD = [ // 보이는 모습별 간단 도움 (2025 한국 심폐소생술
 const HOSP = '즉시 병원: 의식 저하 · 호흡 곤란 · 경련 · 반복 구토 · 머리 부상 후 의식 흐림';
 function cardRows(r){ // 이 호출에 맞는 줄을 위로
   const hit=new Set();
-  if(noResp(r)) hit.add('반응 없음');
+  if(noResp(r)) hit.add('반응 없음·숨 이상');
   return [...CARD.filter(x=>hit.has(x[0])).map(x=>[...x,true]), ...CARD.filter(x=>!hit.has(x[0])).map(x=>[...x,false])];
 }
 // ===== 공연장 좌석도 (호출 위치에 불 켜기) =====
@@ -375,7 +376,7 @@ D1(p){
       <div class="grid grid-cols-2 gap-2">${BANDS.map(id=>chip(band===id,'dband',id,(id!=='0001'?'예비 #':'팔찌 #')+id)).join('')}</div></div>
     <div><p class="text-sm font-semibold text-slate-700 mb-1.5">② 이 팔찌의 좌석 정하기</p>
       <div class="grid grid-cols-3 gap-2">${ZONE_IDS.map(x=>chip(z===x,'dzone',x,SHORT[x])).join('')}</div>
-      ${seat?`<input type="text" id="d-seat" placeholder="예: B구역 5열 12번" value="${esc(p.seat||'B구역 5열 12번')}" class="${INP} mt-2">`:''}</div>
+      ${seat?`<input type="text" id="d-seat" aria-label="좌석" placeholder="예: B구역 5열 12번" value="${esc(p.seat||'B구역 5열 12번')}" class="${INP} mt-2">`:''}</div>
     <button class="${BTN_RED}" data-act="dlink">${ic('link')} 좌석 정하기 (재발급 포함)</button>
     <div class="rounded-2xl border border-slate-200 p-4"><p class="text-sm font-semibold text-slate-700 mb-1">팔찌별 좌석</p><ul>${linked}</ul></div>
     <p class="text-xs text-slate-400 text-center">시연용 화면입니다. 이름·연락처·예매 정보는 쓰지 않아요.</p>${foot}
@@ -403,7 +404,7 @@ T1(p){ const z=p.zone, body='[응급] '+ZONES[z].name+' / 좌석: ';
     <p class="text-sm text-slate-500">${L('인터넷이 안 될 때 문자로 부르기')}</p>
     <div class="rounded-2xl border border-slate-200 overflow-hidden">
       <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-sm"><span class="text-slate-400">${L('받는 사람')}</span> <b class="text-slate-800">${L('공연장 응급 번호')}</b></div>
-      <div class="p-4"><input id="t-body" type="text" value="${esc(body)}" class="${INP}"></div></div>
+      <div class="p-4"><input id="t-body" type="text" aria-label="문자 내용" value="${esc(body)}" class="${INP}"></div></div>
     <p class="text-xs text-slate-500">${L('구역이 적혀 있어 그대로 보내면 돼요. 좌석 번호(예: 5열 12번)를 덧붙이면 더 빨리 찾아요.')}</p>
     <button class="${BTN_RED}" data-act="smsSend">${ic('paper-plane')} ${L('보내기')}</button>
     <p class="text-xs text-slate-400 text-center">${L('시연: 실제 문자는 보내지 않아요')}</p>${footL()}
@@ -467,16 +468,16 @@ A3(p){
 
 A6(p){ const b=getBand(p.band)||{}, f=p.f||{}; if(f.cc==null||(f.cc&&!DIAL[f.cc])) f.cc=LANG()==='en'?'':defCC();
   const cb=(k,t)=>`<label class="flex items-start gap-2.5 py-1.5 text-sm text-slate-800"><input type="checkbox" class="mt-0.5 w-5 h-5 accent-red-600 shrink-0" data-f="${k}" ${f[k]?'checked':''}><span>${t}</span></label>`;
-  const inp=(k,ph,type)=>`<input data-f="${k}" type="${type||'text'}" value="${esc(f[k]||'')}" placeholder="${ph}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base">`;
+  const inp=(k,ph,type)=>`<input data-f="${k}" type="${type||'text'}" value="${esc(f[k]||'')}" placeholder="${ph}" aria-label="${ph}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base placeholder:text-slate-500">`;
   return `<div class="${COL}">${lhdr(L('응급 정보 등록'),pill(L('선택'),'text-emerald-700 bg-emerald-50 border border-emerald-200'),'backInfo')}
   ${langBar()}<div class="flex-1 p-5 flex flex-col gap-4 safe-b">
-    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><p class="text-sm font-semibold text-emerald-800">${L('내 좌석')}: ${hasSeat(b)?esc(locL(seatLabel(b))):L('좌석 없음')}</p><p class="text-xs text-slate-700 mt-1">${L('좌석은 팔찌에 이미 정해져 있어요. 아래는 원하는 사람만 적어요.')}</p></div>
+    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4"><p class="text-sm font-semibold text-emerald-800">${L('내 좌석')}: ${hasSeat(b)?esc(locL(seatLabel(b))):L('좌석 없음')}</p>${hasSeat(b)?`<p class="text-xs text-slate-700 mt-1">${L('좌석은 팔찌에 이미 정해져 있어요. 아래는 원하는 사람만 적어요.')}</p>`:''}</div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-2.5">
       ${b.info?`<p class="text-xs text-emerald-800 font-semibold">${L('이미 등록한 정보는 여기서 다시 보이지 않아요. 4자리 비밀번호를 넣고 새로 적으면 바뀌어요.')}</p>`:''}<p class="text-sm font-semibold text-slate-800">${L('이름·비상연락처')}</p>${inp('name',L('이름'))}<div class="grid gap-2"><select data-f="cc" aria-label="${L('국가번호')}" class="w-full rounded-xl border border-slate-300 px-1.5 py-3 text-sm bg-white"><option value="" ${f.cc?'':'selected'}>${L('국가번호')}</option>${ccOpts(f.cc)}</select><div class="flex-1 min-w-0">${inp('contact',L('비상연락처 (가족 등)'),'tel')}</div></div><p class="text-xs text-slate-500 -mt-1">${L('한국에 있는 연락처(같이 온 일행·숙소)를 먼저 적어 주세요. 없으면 해외 가족 번호를 국가번호와 함께 적어요.')}</p>
       <p class="text-sm font-semibold text-slate-800 mt-1">${L('지병·복용 약·알레르기')}</p>
-      <textarea data-f="health" rows="2" placeholder="${L('예: 천식, 흡입기는 가방 안')}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base">${esc(f.health||'')}</textarea>
+      <textarea data-f="health" rows="2" placeholder="${L('예: 천식, 흡입기는 가방 안')}" aria-label="${L('예: 천식, 흡입기는 가방 안')}" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base placeholder:text-slate-500">${esc(f.health||'')}</textarea>
       <p class="text-sm font-semibold text-slate-800 mt-1">${b.pin?L('등록 때 정한 4자리 비밀번호'):L('4자리 비밀번호 정하기')}</p>
-      <input data-f="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(f.pin||'')}" placeholder="••••" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base tracking-[0.5em]">
+      <input data-f="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(f.pin||'')}" placeholder="••••" aria-label="4자리 비밀번호" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-base tracking-[0.5em]">
       <p class="text-xs text-slate-500">${b.pin?L('고치거나 지우려면 이 비밀번호가 맞아야 해요. 옆 사람이 내 팔찌를 찍어도 못 바꿔요.'):L('나중에 약이 바뀌어 고칠 때 이 비밀번호가 있어야 해요. 그래서 옆 사람이 내 팔찌를 찍어도 바꾸거나 지울 수 없어요.')}</p></div>
     <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col gap-2.5">
       <button type="button" data-act="kid" aria-pressed="${!!f.kid}" class="flex items-center gap-2.5 text-sm text-slate-800 text-left"><span class="w-5 h-5 shrink-0 rounded border-2 ${f.kid?'bg-red-600 border-red-600 text-white':'border-slate-400'} flex items-center justify-center text-xs">${f.kid?'✓':''}</span>${L('만 14세 미만이에요')}</button>
@@ -896,7 +897,7 @@ document.addEventListener('input',e=>{
 
 // ===== 진입 (QR 해시) =====
 function openReportFor(p){
-  const dup=openReports().find(r=>p.place?r.placeId===p.place:r.bandId===p.band);
+  const dup=p.place?null:openReports().find(r=>r.bandId===p.band);
   if(dup) return go('A4',{id:dup.id});
   go('A3',p);
 }
